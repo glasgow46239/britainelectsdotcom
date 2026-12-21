@@ -39,7 +39,7 @@
   function f1(n) { return n.toFixed(1); }
   /* a Britain Predicts-style tile: figure, change, rule, label */
   function card(fill, num, unit, chg, label) {
-    return '<div class="tr-card" style="--fill:' + fill + '"><div class="num">' + num + (unit ? '<small>' + unit + '</small>' : '') + '</div>' +
+    return '<div class="tr-card" style="--fill:' + fill + ';--on:' + window.BE_SITE.on(fill) + '"><div class="num">' + num + (unit ? '<small>' + unit + '</small>' : '') + '</div>' +
       '<div class="chg">' + chg + '</div><div class="rule"></div><div class="nm">' + esc(label) + '</div></div>';
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -469,10 +469,10 @@
         var spark = '';
         if (lines[r.k] && lines[r.k].length > 1) {
           var sx = function (d) { return (d - from) / 365 * 200; }, sy = function (v) { return 4 + (hi - v) / ((hi - lo) || 1) * 28; };
-          spark = '<svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="200" y1="' + sy(0).toFixed(1) + '" y2="' + sy(0).toFixed(1) + '" stroke="rgba(255,255,255,0.55)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>' +
-            '<path d="' + pathOf(lines[r.k].map(function (p) { return [sx(p[0]), sy(p[1])]; })) + '" fill="none" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+          spark = '<svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="200" y1="' + sy(0).toFixed(1) + '" y2="' + sy(0).toFixed(1) + '" stroke="currentColor" stroke-opacity="0.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>' +
+            '<path d="' + pathOf(lines[r.k].map(function (p) { return [sx(p[0]), sy(p[1])]; })) + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
         }
-        return '<a class="ld-card" href="' + esc(SITE_ROOT + r.L.url) + '" style="--fill:' + r.fill + '">' +
+        return '<a class="ld-card" href="' + esc(SITE_ROOT + r.L.url) + '" style="--fill:' + r.fill + ';--on:' + window.BE_SITE.on(r.fill) + '">' +
           '<span class="num">' + signed(r.net) + '<small>net</small></span>' +
           '<span class="pn">Positive <b>' + f1(r.pos) + '%</b><br>Negative <b>' + f1(r.neg) + '%</b></span>' + spark +
           '<span class="rule"></span><span class="lab"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.L.surname || r.L.name.split(' ').pop()) + '</span></span>' +
