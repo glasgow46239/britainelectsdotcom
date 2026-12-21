@@ -40,8 +40,8 @@ button, select { font: inherit; color: inherit; }
 .tr-cards { margin-top: 32px; }
 .tr-asof, .tr-label { font-size: 12px; text-transform: uppercase; color: var(--be-ink-muted); }
 .tr-asof { text-align: center; margin-bottom: 10px; }
-.tr-card-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.tr-card-grid.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; margin: 0 auto; }
+.tr-card-grid { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; }
+.tr-card-grid.n3 { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); max-width: calc(var(--n, 3) * 253px); margin: 0 auto; }
 /* Cards follow the Britain Predicts seat tiles: filled with the party colour, right-aligned, heavy white figures,
    shorthand label under a rule. Text is white, or the ink on light colours (--on, from BE_SITE.on).
    Markup: <div class="tr-card" style="--fill:#..;--on:#..">num, chg, rule, nm</div> */
@@ -60,9 +60,11 @@ button, select { font: inherit; color: inherit; }
    .tr-plot is the main tracker chart; .tr-plot.cmp is the comparison chart on leader pages. */
 .tr-plot { position: relative; width: 100%; height: 480px; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 .tr-plot.cmp { height: 420px; }
+.tr-plot.lead { height: 380px; }
 @media (max-width: 640px) {
   .tr-plot { height: 400px; }
   .tr-plot.cmp { height: 360px; }
+  .tr-plot.lead { height: 320px; }
 }
 .tr-plot > svg, .tr-plot > .ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .tr-plot > .ov { pointer-events: none; font-size: 12px; color: var(--be-ink-muted); }
@@ -160,7 +162,7 @@ button, select { font: inherit; color: inherit; }
 
 @media (max-width: 860px) { .arts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  .tr-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tr-card-grid { grid-template-columns: repeat(min(var(--n, 3), 3), minmax(0, 1fr)); }
   .tr-card-grid { gap: 6px; }
   .tr-card { padding: 10px 9px 9px; }
   .tr-card .num { font-size: 30px; }
@@ -170,3 +172,18 @@ button, select { font: inherit; color: inherit; }
   .tr-card .nm { font-size: 16px; }
 }
 @media (max-width: 520px) { .arts { grid-template-columns: minmax(0, 1fr); } .tr-select select { min-width: 0; width: 100%; } .tr-select { width: 100%; } }
+
+/* Lead chart (one party's lead over another, one line per question wording) and the sub-header above a
+   tracker's cards when the page leads with it (the economy page). */
+.tr-lead { margin-top: 32px; border-top: 2px solid var(--be-ink); padding-top: 12px; }
+.tr-lead-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 4px; }
+.tr-lead-head h2, .tr-sub h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: var(--be-heading-tracking); line-height: 1.2; }
+.tr-lead .tr-key svg { display: block; }
+.lead-side { position: absolute; font-size: 13px; font-weight: 700; white-space: nowrap; line-height: 18px; }
+.tr-sub { margin-top: 56px; border-top: 2px solid var(--be-ink); padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.tr-sub .tr-controls { margin-top: 0; justify-content: flex-end; }
+.tr-sub .tr-select select { min-width: 200px; }
+@media (max-width: 640px) {
+  .tr-sub .tr-controls { justify-content: flex-start; }
+  .tr-sub .tr-select, .tr-sub .tr-select select { width: 100%; }
+}
