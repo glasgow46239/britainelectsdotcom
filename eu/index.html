@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU membership poll tracker | Britain Elects</title>
+<meta name="description" content="Remain, Leave, Rejoin: Britain Elects' tracker of polls on EU membership since 2015.">
+<link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261221">
+<script src="https://glasgow46239.github.io/style/be.js"></script>
+</head>
+<body>
+<div data-site-header data-active="polls"></div>
+<main id="tracker"></main>
+<script type="application/json" id="tracker-config">
+{
+  "type": "vi",
+  "tracker": "vi_eu_all",
+  "headline": "Should Britain be in the European Union?",
+  "among": "Among",
+  "defaultGroup": "overall",
+  "series": {
+    "Remain": {
+      "name": "Remain / Rejoin",
+      "the": "those for Rejoin",
+      "short": "Rejoin",
+      "fill": "#2A6FB0"
+    },
+    "Leave": {
+      "name": "Leave / Stay out",
+      "the": "those for staying out",
+      "short": "Stay out",
+      "fill": "#E07A1F",
+      "ink": "#B35A0E"
+    }
+  },
+  "dekTail": "The latest from Ben Walker's Britain Elects poll tracker.",
+  "chartNoun": "EU membership",
+  "ranges": [
+    {
+      "label": "Since Brexit",
+      "from": "2020-01-31"
+    },
+    {
+      "label": "Since 2015",
+      "from": "2015-01-01"
+    }
+  ],
+  "defaultRange": 1,
+  "markers": [
+    [
+      "2016-06-23",
+      "EU referendum",
+      "EU ref"
+    ],
+    [
+      "2019-12-12",
+      "GE 2019",
+      "GE '19"
+    ],
+    [
+      "2020-01-31",
+      "UK leaves the EU",
+      "Brexit"
+    ],
+    [
+      "2024-07-04",
+      "GE 2024",
+      "GE '24"
+    ]
+  ],
+  "note": "Before the 2016 referendum, Remain or Leave; from 1 February 2020, Rejoin or Stay out. Shares include don't knows, so they do not add to 100. Smoothed separately before the referendum, between the referendum and Brexit, and after.",
+  "articles": {
+    "match": "brexit|rejoin|\\\\bEU\\\\b|european"
+  }
+}
+</script>
+<div data-site-footer></div>
+<script src="../assets/site.js?v=20261221"></script>
+<script src="../assets/tracker.js?v=20261221"></script>
+</body>
+</html>

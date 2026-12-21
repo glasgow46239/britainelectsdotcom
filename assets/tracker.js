@@ -60,6 +60,8 @@
   /* Series styling: parties come from the style guide; leader pages use the positive / negative pair. */
   var SIGNAL_NAMES = { Positive: ['Positive', 'Pos'], Negative: ['Negative', 'Neg'] };
   function series(k) {
+    // a page can name and colour series that aren't parties (Yes / No, Remain / Leave)
+    if (CFG.series && CFG.series[k]) { var o = CFG.series[k]; return { name: o.name, the: o.the || o.name, short: o.short || o.name, fill: o.fill, ink: o.ink || o.fill }; }
     if (SIGNAL_NAMES[k]) return { name: SIGNAL_NAMES[k][0], the: SIGNAL_NAMES[k][0].toLowerCase(), short: SIGNAL_NAMES[k][1], fill: BE.signal(k, 'fill'), ink: BE.signal(k, 'text') };
     if (k === 'Oth') k = 'oth';
     return { name: BE.name(k, 'general'), the: BE.name(k, 'analysis'), short: BE.name(k, 'short'), fill: BE.fill(k) || '#A9ACA8', ink: BE.text(k) || INK };
