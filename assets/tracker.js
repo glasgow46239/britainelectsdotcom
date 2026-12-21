@@ -18,7 +18,9 @@
   var CFG = JSON.parse(document.getElementById('tracker-config').textContent);
   var ROOT_EL = document.getElementById('tracker');
   var DATA = (CFG.dataBase || 'https://raw.githubusercontent.com/glasgow46239/benma/main/') ;
-  var TRACKER_URL = DATA + (CFG.source || ('trackers/' + CFG.tracker + '/data/'));
+  var params0 = new URLSearchParams(location.search);
+  var ASKED = (CFG.askedAs || []).filter(function (a) { return a.id === params0.get('asked'); })[0] || (CFG.askedAs || [])[0];
+  var TRACKER_URL = DATA + (CFG.source || ('trackers/' + (ASKED ? ASKED.tracker : CFG.tracker) + '/data/'));
   var ARTICLES_URL = DATA + 'site/articles.json';
   var CHART_H = 480, CMP_H = 420;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -101,13 +103,19 @@
   var isLeader = CFG.type === 'leader';
   var chev = '<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M1 5.5 5 1.5 9 5.5M1 8.5 5 12.5 9 8.5" fill="none" stroke="' + INK + '" stroke-width="1.6"/></svg>';
   ROOT_EL.className = 'tr wrap';
+  var controls = '<div class="tr-controls">' +
+      (CFG.askedAs ? '<label for="tr-asked">' + esc(CFG.askedLabel || 'Asked as') + '</label><div class="tr-select"><select id="tr-asked" data-r="asked">' +
+        CFG.askedAs.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a === ASKED ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') +
+        '</select>' + chev + '</div>' : '') +
+      '<label for="tr-group">' + esc(CFG.among) + '</label><div class="tr-select"><select id="tr-group" data-r="select"></select>' + chev + '</div></div>';
   ROOT_EL.innerHTML =
     '<section class="tr-head">' +
       '<div class="tr-meta" data-r="updated">&nbsp;</div>' +
       '<h1 class="tr-title" data-r="title">' + esc(CFG.headline || '') + '</h1>' +
       '<p class="tr-dek" data-r="dek">&nbsp;</p>' +
-      '<div class="tr-controls"><label for="tr-group">' + esc(CFG.among) + '</label><div class="tr-select"><select id="tr-group" data-r="select"></select>' + chev + '</div></div>' +
+      (CFG.lead ? '' : controls) +
     '</section>' +
+    (CFG.lead ? leadSkeleton() + '<section class="tr-sub"><h2>' + esc(CFG.mainTitle || '') + '</h2>' + controls + '</section>' : '') +
     '<section class="tr-cards" aria-label="Latest figures"><div class="tr-asof" data-r="asof">&nbsp;</div><div class="tr-card-grid' + (isLeader ? ' n3' : '') + '" data-r="cards"></div>' +
       (isLeader ? '<div class="tr-rest" data-r="rest"></div>' : '') +
       (CFG.seeAlso ? '<p class="tr-see"><a href="' + esc(CFG.seeAlso.href) + '">' + esc(CFG.seeAlso.label) + ' →</a></p>' : '') + '</section>' +
@@ -123,6 +131,15 @@
     (isLeader && CFG.compare ? compareSkeleton() : '') +
     '<section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>';
 
+  function leadSkeleton() {
+    var L = CFG.lead;
+    return '<section class="tr-lead" aria-labelledby="lead-h"><header class="tr-lead-head"><h2 id="lead-h">' + esc(L.title) + '</h2>' +
+      '<div class="tr-key">' + L.series.map(function (x) {
+        return '<span><svg width="28" height="8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" stroke="' + INK + '" stroke-width="2.5"' + (x.dash ? ' stroke-dasharray="6 4"' : '') + '/></svg>' + esc(x.label) + '</span>';
+      }).join('') + '</div></header>' +
+      '<div class="tr-plot lead" data-r="lplot" role="img" aria-label="Chart of the lead"><div class="tr-status">Loading polling data…</div></div>' +
+      '<div class="tr-note">' + esc(L.note || '') + '</div></section>';
+  }
   function compareSkeleton() {
     return '<section class="tr-section" aria-labelledby="cmp-h"><header><h2 id="cmp-h">' + esc(CFG.compare.title) + '</h2><p>' + esc(CFG.compare.dek) + '</p></header>' +
       '<div class="cmp-body"><div class="cmp-chart"><div class="tr-plot cmp" data-r="cplot" role="img" aria-label="Comparison chart"></div>' +
@@ -157,7 +174,7 @@
         return { st: st, v: now, chg: now - ago };
       }).sort(function (a, b) { return b.v - a.v; });
       var top = cards[0], second = cards[1];
-      if (g.cards.length === 5) cards.push({ st: series('oth'), v: Math.max(0, 100 - sumNow), chg: Math.max(0, 100 - sumNow) - Math.max(0, 100 - sumAgo) });
+      if (g.cards.length === 5 && !CFG.noOthers) cards.push({ st: series('oth'), v: Math.max(0, 100 - sumNow), chg: Math.max(0, 100 - sumNow) - Math.max(0, 100 - sumAgo) });
       cards.forEach(function (c) {
         html += card(c.st.fill, f1(c.v), '%', change(c.chg), c.st.short);
       });
@@ -177,6 +194,11 @@
       R.rest.textContent = 'The remaining ' + f1(Math.max(0, 100 - pos - neg)) + '% have no view either way or don’t know.';
     }
     R.cards.innerHTML = html;
+    if (!isLeader) {   // the grid fits the number of tiles (5 parties without Others, or a 2-way question)
+      var nt = R.cards.children.length;
+      R.cards.className = 'tr-card-grid' + (nt <= 3 ? ' n3' : '');
+      R.cards.style.setProperty('--n', nt);
+    }
     R.note.textContent = (CFG.note || '').replace('{bw}', g.bandwidthDays || '') + ' Changes are measured against the average ' + days + ' days before the latest data.';
   }
 
@@ -289,7 +311,7 @@
     ov += '<div class="cur" style="left:' + xC.toFixed(1) + 'px;top:' + (c.MT - 32) + 'px;transform:' + ((hovering && !flip) ? 'translateX(-50%)' : 'translateX(-100%)') + '">' + date + '</div>';
     R.plot.querySelector('svg.cursor').innerHTML = svg;
     R.plot.querySelector('.labels').innerHTML = ov;
-    R.plot.setAttribute('aria-label', 'Line chart of ' + (isLeader ? 'views of ' + CFG.person : 'voting intention') + ' among ' + c.g.short + '. On ' + longDate(dC) + ': ' +
+    R.plot.setAttribute('aria-label', 'Line chart of ' + (isLeader ? 'views of ' + CFG.person : (CFG.chartNoun || 'voting intention')) + ' among ' + c.g.short + '. On ' + longDate(dC) + ': ' +
       labels.map(function (l) { return l.st.name + ' ' + f1(l.v) + '%'; }).join(', ') + '.');
   }
 
@@ -603,6 +625,110 @@
     getJSON(ARTICLES_URL).then(function (f) { renderArticles(f, E.arts, E.artsec); }).catch(function () {});
   }
 
+
+  /* ---------- lead chart: one party's lead over another, one line per question wording -------- */
+  var LD = { series: null, hover: null, width: 0, geo: null };
+  function loadLead() {
+    var L = CFG.lead;
+    Promise.all(L.series.map(function (x) {
+      var base = DATA + 'trackers/' + x.tracker + '/data/';
+      return getJSON(base + 'page.json').then(function (idx) {
+        var g = idx.groups.filter(function (gg) { return gg.id === (L.group || 'overall'); })[0];
+        return getJSON(base + g.file).then(function (raw) { return { cfg: x, g: g, data: decodeGroup(raw) }; });
+      });
+    })).then(function (all) {
+      LD.series = all;
+      LD.width = Math.round(R.lplot.getBoundingClientRect().width);
+      buildLead();
+    }).catch(function () { R.lplot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });
+  }
+  function leadPolls(A, B) {
+    var byDay = {};
+    B.polls.forEach(function (q) { (byDay[q[0]] = byDay[q[0]] || []).push(q[1]); });
+    var out = [];
+    A.polls.forEach(function (q) { var l = byDay[q[0]]; if (l && l.length) out.push([q[0], q[1] - l.shift()]); });
+    return out;
+  }
+  function buildLead() {
+    if (!LD.series || !LD.width) return;
+    var L = CFG.lead, a = L.a, b = L.b, W = LD.width, narrow = W < 640, H = plotHeight(R.lplot, 360);
+    var ML = narrow ? 30 : 40, MR = narrow ? 112 : 150, MT = 44, MB = 34;
+    var start = isoDay(L.from), end = Math.max.apply(null, LD.series.map(function (x) { return x.g.end; }));
+    var span = end - start, plotW = W - ML - MR, lo = 0, hi = 0;
+    LD.series.forEach(function (x) {
+      var A = x.data[a], B = x.data[b], runs = [], run = null;
+      var first = Math.max(start, x.g.start);
+      for (var d = first; d <= x.g.end; d += 2) {
+        var va = valAt(A, d), vb = valAt(B, d);
+        if (va == null || vb == null) { run = null; continue; }
+        if (!run) { run = []; runs.push(run); }
+        run.push([d, va - vb]); lo = Math.min(lo, va - vb); hi = Math.max(hi, va - vb);
+      }
+      var last = [x.g.end, valAt(A, x.g.end) - valAt(B, x.g.end)];
+      if (run && !isNaN(last[1]) && run[run.length - 1][0] !== last[0]) run.push(last);
+      x.runs = runs; x.dots = leadPolls(A, B).filter(function (q) { return q[0] >= start; });
+      x.dots.forEach(function (q) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); });
+    });
+    var yMin = Math.floor((lo - 2) / 10) * 10, yMax = Math.ceil((hi + 2) / 10) * 10;
+    function X(d) { return ML + (d - start) / span * plotW; }
+    function Y(v) { return MT + (yMax - v) / (yMax - yMin) * (H - MT - MB); }
+    var svg = '', ov = '', A0 = series(a), B0 = series(b);
+    for (var v = yMin; v <= yMax; v += 10) {
+      if (v !== 0) svg += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + GRID + '"/>';
+      ov += '<div class="yl" style="top:' + (Y(v) - 7).toFixed(1) + 'px;width:' + (ML - 6) + 'px">' + (v === 0 ? '0' : signed(v).replace('.0', '')) + '</div>';
+    }
+    svg += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="' + BASE + '" stroke-width="1.25"/>';
+    ov += '<div class="lead-side" style="left:' + (ML + 6) + 'px;top:' + (MT - 4) + 'px;color:' + A0.ink + '">&uarr; ' + esc(cap(A0.the)) + ' ahead</div>';
+    ov += '<div class="lead-side" style="left:' + (ML + 6) + 'px;top:' + (H - MB - 22) + 'px;color:' + B0.ink + '">&darr; ' + esc(cap(B0.the)) + ' ahead</div>';
+    var dots = '', lines = '', R0 = narrow ? 1.8 : 2.4;
+    LD.series.forEach(function (x) {
+      x.dots.forEach(function (q) {
+        dots += x.cfg.dash ? '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="' + (R0 + 0.6) + '" fill="none" stroke="' + INK + '" stroke-opacity="0.35" stroke-width="1.2"/>'
+                           : '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="' + R0 + '" fill="' + INK + '" fill-opacity="0.18"/>';
+      });
+      x.runs.forEach(function (r) {
+        var ln = pathOf(r.map(function (q) { return [X(q[0]), Y(q[1])]; }));
+        lines += '<path d="' + ln + '" fill="none" stroke="' + HALO + '" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+                 '<path d="' + ln + '" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"' + (x.cfg.dash ? ' stroke-dasharray="7 5"' : ' stroke-linecap="round"') + '/>';
+      });
+    });
+    svg += dots + lines;
+    svg += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + (H - MB) + '" y2="' + (H - MB) + '" stroke="' + GRID + '"/>';
+    xTicks(start, end, plotW, narrow).forEach(function (t) {
+      var x = X(t[0]).toFixed(1);
+      svg += '<line x1="' + x + '" x2="' + x + '" y1="' + (H - MB) + '" y2="' + (H - MB + 6) + '" stroke="' + BASE + '"/>';
+      ov += '<div class="xl" style="left:' + x + 'px;top:' + (H - MB + 11) + 'px">' + t[1] + '</div>';
+    });
+    LD.geo = { W: W, H: H, ML: ML, MR: MR, MT: MT, MB: MB, start: start, end: end, span: span, plotW: plotW, narrow: narrow, X: X, Y: Y };
+    R.lplot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + svg + '</svg><div class="ov">' + ov + '</div>' +
+      '<svg class="cursor" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"></svg><div class="ov labels"></div>';
+    renderLeadCursor();
+  }
+  function renderLeadCursor() {
+    var c = LD.geo; if (!c) return;
+    var hovering = LD.hover !== null, dC = hovering ? Math.max(c.start, Math.min(c.end, Math.round(LD.hover))) : c.end;
+    var xC = c.X(dC), flip = hovering && xC > c.ML + c.plotW * (c.narrow ? 0.45 : 0.62), labels = [];
+    LD.series.forEach(function (x) {
+      var va = valAt(x.data[CFG.lead.a], Math.min(dC, x.g.end)), vb = valAt(x.data[CFG.lead.b], Math.min(dC, x.g.end));
+      if (va == null || vb == null || dC < x.g.start) return;
+      var at = hovering ? dC : x.g.end;
+      labels.push({ v: va - vb, x: c.X(at), cy: c.Y(va - vb), y0: c.Y(va - vb), name: c.narrow ? (x.cfg.short || x.cfg.label) : x.cfg.label });
+    });
+    spread(labels, c.narrow ? 30 : 36, c.MT + 12, c.H - c.MB - 12);
+    var svg = hovering ? '<line x1="' + xC.toFixed(1) + '" x2="' + xC.toFixed(1) + '" y1="' + (c.MT - 12) + '" y2="' + (c.H - c.MB) + '" stroke="' + INK + '" stroke-dasharray="2 3"/>' : '';
+    var ov = '';
+    labels.forEach(function (l) {
+      svg += ring(l.x, l.cy, INK);
+      var left = hovering ? (flip ? l.x - 10 : l.x + 10) : l.x + 10;
+      ov += '<div class="lab" style="left:' + left.toFixed(1) + 'px;top:' + l.y.toFixed(1) + 'px;transform:' + (hovering && flip ? 'translate(-100%,-50%)' : 'translate(0,-50%)') + ';color:' + INK + '">' +
+        '<b>' + signed(l.v) + '</b><span>' + esc(l.name) + '</span></div>';
+    });
+    if (hovering) ov += '<div class="cur" style="left:' + xC.toFixed(1) + 'px;top:' + (c.MT - 32) + 'px;transform:' + (flip ? 'translateX(-100%)' : 'translateX(-50%)') + '">' + shortDate(dC) + '</div>';
+    R.lplot.querySelector('svg.cursor').innerHTML = svg;
+    R.lplot.querySelector('.labels').innerHTML = ov;
+    R.lplot.setAttribute('aria-label', esc(CFG.lead.title) + '. On ' + longDate(dC) + ': ' + labels.map(function (l) { return l.name + ' ' + signed(l.v); }).join(', ') + '.');
+  }
+
   /* ---------- events ------------------------------------------------------------------------ */
   var raf = 0, pending = {};
   function schedule(patch, fn) {
@@ -623,6 +749,26 @@
   pointer(R.plot, function () { return main; }, 'hover', renderCursor);
   R.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.range = +b.dataset.i; S.hover = null; renderRanges(); buildMain(); });
   R.select.addEventListener('change', function () { selectGroup(R.select.value); });
+  if (R.lplot) {
+    var leadAt = function (e) {
+      var c = LD.geo; if (!c) return;
+      var rect = R.lplot.getBoundingClientRect(), vx = (e.clientX - rect.left) / rect.width * c.W;
+      var h = (vx < c.ML - 10 || vx > c.W - c.MR + 20) ? null : c.start + Math.max(0, Math.min(1, (vx - c.ML) / c.plotW)) * c.span;
+      if (h !== LD.hover) { LD.hover = h; requestAnimationFrame(renderLeadCursor); }
+    };
+    R.lplot.addEventListener('pointermove', leadAt);
+    R.lplot.addEventListener('pointerdown', leadAt);
+    R.lplot.addEventListener('pointerleave', function () { LD.hover = null; requestAnimationFrame(renderLeadCursor); });
+  }
+  if (R.asked) R.asked.addEventListener('change', function () {
+    ASKED = CFG.askedAs.filter(function (a) { return a.id === R.asked.value; })[0];
+    TRACKER_URL = DATA + 'trackers/' + ASKED.tracker + '/data/';
+    var u = new URL(location.href); if (ASKED === CFG.askedAs[0]) u.searchParams.delete('asked'); else u.searchParams.set('asked', ASKED.id);
+    history.replaceState(null, '', u);
+    S.index = null; S.groups = {}; S.hover = null;
+    R.plot.innerHTML = '<div class="tr-status">Loading polling data…</div>';
+    loadIndex();
+  });
   if (R.cplot) {
     pointer(R.cplot, function () { return cmp; }, 'cmpHover', renderCompareCursor);
     R.cranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.cmpRange = +b.dataset.i; S.cmpHover = null; renderCompareRanges(); buildCompare(); });
@@ -637,6 +783,7 @@
       var r = R.plot.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
       var cr = R.cplot ? R.cplot.getBoundingClientRect() : { width: 0, height: 0 }, cw = Math.round(cr.width), ch = Math.round(cr.height);
       if (w && (w !== S.width || h !== S.height)) { S.width = w; S.height = h; buildMain(); }
+      if (R.lplot) { var lw = Math.round(R.lplot.getBoundingClientRect().width); if (lw && lw !== LD.width) { LD.width = lw; buildLead(); } }
       if (cw && (cw !== S.cmpWidth || ch !== S.cmpHeight)) { S.cmpWidth = cw; S.cmpHeight = ch; if (S.index) buildCompare(); }
     }).observe(ROOT_EL);
   }
@@ -653,7 +800,7 @@
       .catch(function () { R.plot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });
   }
 
-  getJSON(TRACKER_URL + 'page.json').then(function (index) {
+  function loadIndex() { getJSON(TRACKER_URL + 'page.json').then(function (index) {
     S.index = index;
     if (!index.groups.some(function (g) { return g.id === S.group; })) S.group = index.groups[0].id;
     var html = '', section = null;
@@ -678,6 +825,8 @@
     selectGroup(S.group);
   }).catch(function () {
     R.plot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>';
-  });
+  }); }
+  loadIndex();
+  if (CFG.lead) loadLead();
   getJSON(ARTICLES_URL).then(renderArticles).catch(function () {});
 })();
