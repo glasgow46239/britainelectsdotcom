@@ -30,7 +30,7 @@ button, select { font: inherit; color: inherit; }
 .tr { padding-top: 40px; }
 .tr-head { text-align: center; }
 .tr-meta { font-size: 13px; color: var(--be-ink-muted); }
-.tr-title { margin: 8px 0 12px; font-weight: 700; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); text-wrap: balance; }
+.tr-title { margin: 8px 0 12px; font-weight: 700; font-size: clamp(2.625rem, 5.8vw, 3.75rem); line-height: 1.08; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); text-wrap: balance; }
 .tr-dek { margin: 0 auto; max-width: 700px; font-size: 18px; color: var(--be-ink-secondary); text-wrap: pretty; }
 .tr-dek b { font-weight: 700; }
 .tr-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin-top: 24px; }

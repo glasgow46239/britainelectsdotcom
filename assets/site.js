@@ -29,7 +29,7 @@
     var active = el.getAttribute('data-active');
     el.outerHTML =
       '<header class="site-header"><div class="wrap">' +
-      '<a class="brand" href="' + ROOT + '"><img src="' + STYLE + 'logo/wordmark.svg" alt="Britain Elects" width="230" height="26"></a>' +
+      '<a class="brand" href="' + ROOT + '"><img src="' + STYLE + 'logo/wordmark.svg" alt="Britain Elects" width="243" height="26"></a>' +
       '<nav aria-label="Main">' + NAV.map(function (n) {
         return '<a href="' + n.href + '"' + (n.id === active ? ' aria-current="page"' : '') + '>' + n.label + '</a>';
       }).join('') + '</nav></div></header>';
@@ -37,7 +37,7 @@
   function footer(el) {
     el.outerHTML =
       '<footer class="site-footer"><div class="wrap">' +
-      '<img src="' + STYLE + 'logo/wordmark-mono-black.svg" alt="Britain Elects" width="160" height="18">' +
+      '<img src="' + STYLE + 'logo/wordmark-mono-black.svg" alt="Britain Elects" width="168" height="18">' +
       '<span>Polling aggregates by Britain Elects. <a href="https://britainelects.substack.com">Read the Substack</a></span>' +
       '</div></footer>';
   }
