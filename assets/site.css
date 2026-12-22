@@ -6,6 +6,9 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--be-bg, #FFFFFF); color: var(--be-ink, #1A1A1A); font-family: var(--be-font); font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums lining-nums; }
 a { color: var(--be-positive, #2A6FB0); text-decoration: none; }
 a:hover { color: var(--be-ink); text-decoration: underline; }
+/* Headlines: Special Gothic, slightly condensed (the style guide's headline tokens). Everything else is Plex Sans. */
+h1, h2, h3 { font-family: var(--be-font-headline, var(--be-font)); font-stretch: var(--be-headline-width, 100%); word-spacing: var(--be-headline-word-spacing, normal); }
+h3 { font-stretch: var(--be-headline-width-small, 100%); } /* story titles, 18-19px */
 button, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--be-positive, #2A6FB0); outline-offset: 2px; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
@@ -27,7 +30,7 @@ button, select { font: inherit; color: inherit; }
 .tr { padding-top: 40px; }
 .tr-head { text-align: center; }
 .tr-meta { font-size: 13px; color: var(--be-ink-muted); }
-.tr-title { margin: 8px 0 12px; font-weight: 700; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: var(--be-heading-tracking); text-wrap: balance; }
+.tr-title { margin: 8px 0 12px; font-weight: 700; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); text-wrap: balance; }
 .tr-dek { margin: 0 auto; max-width: 700px; font-size: 18px; color: var(--be-ink-secondary); text-wrap: pretty; }
 .tr-dek b { font-weight: 700; }
 .tr-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin-top: 24px; }
@@ -96,14 +99,14 @@ button, select { font: inherit; color: inherit; }
 /* ---- leader comparison -------------------------------------------------- */
 .tr-section { margin-top: 72px; border-top: 2px solid var(--be-ink); padding-top: 28px; }
 .tr-section > header { text-align: center; }
-.tr-section h2 { margin: 0 0 8px; font-weight: 700; font-size: clamp(1.625rem, 3.2vw, 2.125rem); line-height: 1.15; letter-spacing: var(--be-heading-tracking); }
+.tr-section h2 { margin: 0 0 8px; font-weight: 700; font-size: clamp(1.625rem, 3.2vw, 2.125rem); line-height: 1.15; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); }
 .tr-section > header p { margin: 0 auto; max-width: 640px; color: var(--be-ink-secondary); text-wrap: pretty; }
 .cmp-body { display: flex; flex-wrap: wrap; gap: 32px 40px; margin-top: 28px; align-items: flex-start; }
 .cmp-chart { flex: 999 1 520px; min-width: 0; }
 .cmp-chart .tr-seg-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
 .cmp-chart .tr-seg button { min-width: 88px; padding: 0 12px; }
 .cmp-table { flex: 1 1 340px; min-width: 0; }
-.cmp-table h3 { margin: 0 0 8px; font-size: var(--be-size-h2); font-weight: 700; letter-spacing: var(--be-heading-tracking); line-height: 1.15; }
+.cmp-table h3 { margin: 0 0 8px; font-size: var(--be-size-h2); font-weight: 700; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); line-height: 1.15; }
 .cmp-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 54px 42px 42px; align-items: center; gap: 6px; }
 .cmp-th { padding: 4px 8px; font-size: 12px; text-transform: uppercase; color: var(--be-ink-muted); }
 .cmp-th span:nth-child(n+3), .cmp-row .f { text-align: right; }
@@ -124,7 +127,7 @@ button, select { font: inherit; color: inherit; }
 .arts-head h2 { margin: 0; font-size: 1.5rem; }
 .arts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .arts article { border-top: 1px solid var(--be-border); padding-top: 12px; min-width: 0; }
-.arts h3 { margin: 6px 0; font-size: var(--be-size-h2); line-height: 1.2; font-weight: 700; letter-spacing: var(--be-heading-tracking); }
+.arts h3 { margin: 6px 0; font-size: var(--be-size-h2); line-height: 1.2; font-weight: 700; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); }
 .arts h3 a { color: var(--be-ink); }
 .arts p { margin: 0; font-size: 15px; color: var(--be-ink-secondary); }
 .tr-section.arts-sec { padding-top: 20px; }
@@ -177,7 +180,7 @@ button, select { font: inherit; color: inherit; }
    tracker's cards when the page leads with it (the economy page). */
 .tr-lead { margin-top: 32px; border-top: 2px solid var(--be-ink); padding-top: 12px; }
 .tr-lead-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 4px; }
-.tr-lead-head h2, .tr-sub h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: var(--be-heading-tracking); line-height: 1.2; }
+.tr-lead-head h2, .tr-sub h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: var(--be-headline-tracking, var(--be-heading-tracking)); line-height: 1.2; }
 .tr-lead .tr-key svg { display: block; }
 .lead-side { position: absolute; font-size: 13px; font-weight: 700; white-space: nowrap; line-height: 18px; }
 .tr-sub { margin-top: 56px; border-top: 2px solid var(--be-ink); padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
