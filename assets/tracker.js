@@ -11,6 +11,19 @@
  *
  * Chart heights are set in site.css (.tr-plot and .tr-plot.cmp); the charts draw to whatever height
  * the CSS gives them.
+ *
+ * What a page displays is set by "show" in its config, e.g. "show": { "groups": false, "cards": false }.
+ * Everything is on unless switched off:
+ *   groups       the "among" dropdown. false = the default group only; a list of group ids = only those.
+ *                It also hides itself when a tracker has just one group.
+ *   cards        the boxes above the chart (their date line moves up beside "Updated")
+ *   changes      the change figures in the boxes
+ *   uncertainty  the shaded range around each line
+ *   polls        the dots for individual polls
+ *   ranges       the time-range buttons (the chart stays on defaultRange)
+ *   articles     the Substack stories at the foot
+ * The "leaders" page takes groups, cards, ranges and articles. The lead chart, comparison and "asked as"
+ * dropdown appear only when the config has a "lead", "compare" or "askedAs" block.
  */
 (function () {
   'use strict';
@@ -28,6 +41,36 @@
   var INK = BE.neutral('ink'), MUTED = BE.neutral('inkMuted'), GRID = BE.neutral('grid'), BASE = BE.neutral('baseline'), HALO = BE.neutral('halo');
   var MINUS = '−';
 
+  /* ---------- what this page displays (see the top of this file) ------------------------ */
+  var SHOW = { groups: true, cards: true, changes: true, uncertainty: true, polls: true, ranges: true, articles: true };
+  Object.keys(CFG.show || {}).forEach(function (k) {
+    if (k in SHOW) SHOW[k] = CFG.show[k]; else console.warn('tracker-config: unknown "show" setting "' + k + '"');
+  });
+  /* the groups this page offers: all, a chosen few, or just the default one */
+  function offered(groups) {
+    var home = CFG.defaultGroup || 'overall';
+    var keep = Array.isArray(SHOW.groups) ? SHOW.groups : SHOW.groups ? null : [home];
+    var out = keep ? groups.filter(function (g) { return keep.indexOf(g.id) >= 0; }) : groups;
+    return out.length ? out : groups.slice(0, 1);
+  }
+  /* once the data is in: a dropdown with one choice is no use, so take it away */
+  function trimGroups(root, groups) {
+    if (groups.length > 1) return;
+    root.querySelectorAll('[data-group-control]').forEach(function (el) { el.hidden = true; });
+    var box = root.querySelector('.tr-controls');
+    if (box && !box.querySelector(':scope > :not([hidden])')) box.hidden = true;
+  }
+  function groupControl(icon) {
+    return SHOW.groups === false ? '' : '<label for="tr-group" data-group-control>' + esc(CFG.among) + '</label><div class="tr-select" data-group-control><select id="tr-group" data-r="select"></select>' + icon + '</div>';
+  }
+  var ARTICLES_HTML = !SHOW.articles ? '' : '<section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>';
+  /* the date of the latest data: above the boxes, or beside "Updated" when there are none */
+  function showDates(updatedEl, asofEl, updated, latest, tail) {
+    updatedEl.textContent = 'Updated ' + updated + (asofEl ? '' : ' \u00b7 latest data, ' + latest);
+    if (asofEl) asofEl.textContent = 'Latest data, ' + latest + tail;
+  }
+  function rangesHTML() { return SHOW.ranges ? '<div class="tr-seg" role="group" aria-label="Time range" data-r="ranges"></div>' : ''; }
+
   /* ---------- helpers ------------------------------------------------------------------ */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dayOf(y, m, d) { return Math.round(Date.UTC(y, m, d) / 864e5); }
@@ -42,7 +85,7 @@
   /* a Britain Predicts-style tile: figure, change, rule, label */
   function card(fill, num, unit, chg, label) {
     return '<div class="tr-card" style="--fill:' + fill + ';--on:' + window.BE_SITE.on(fill) + '"><div class="num">' + num + (unit ? '<small>' + unit + '</small>' : '') + '</div>' +
-      '<div class="chg">' + chg + '</div><div class="rule"></div><div class="nm">' + esc(label) + '</div></div>';
+      (SHOW.changes ? '<div class="chg">' + chg + '</div>' : '') + '<div class="rule"></div><div class="nm">' + esc(label) + '</div></div>';
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function pathOf(pts) { var o = ''; for (var i = 0; i < pts.length; i++) o += (i ? 'L' : 'M') + pts[i][0].toFixed(1) + ',' + pts[i][1].toFixed(1); return o; }
@@ -105,11 +148,11 @@
   var isLeader = CFG.type === 'leader';
   var chev = '<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M1 5.5 5 1.5 9 5.5M1 8.5 5 12.5 9 8.5" fill="none" stroke="' + INK + '" stroke-width="1.6"/></svg>';
   ROOT_EL.className = 'tr wrap';
-  var controls = '<div class="tr-controls">' +
+  var controls = !CFG.askedAs && SHOW.groups === false ? '' : '<div class="tr-controls">' +
       (CFG.askedAs ? '<label for="tr-asked">' + esc(CFG.askedLabel || 'Asked as') + '</label><div class="tr-select"><select id="tr-asked" data-r="asked">' +
         CFG.askedAs.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a === ASKED ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') +
         '</select>' + chev + '</div>' : '') +
-      '<label for="tr-group">' + esc(CFG.among) + '</label><div class="tr-select"><select id="tr-group" data-r="select"></select>' + chev + '</div></div>';
+      groupControl(chev) + '</div>';
   ROOT_EL.innerHTML =
     '<section class="tr-head">' +
       '<div class="tr-meta" data-r="updated">&nbsp;</div>' +
@@ -118,20 +161,21 @@
       (CFG.lead ? '' : controls) +
     '</section>' +
     (CFG.lead ? leadSkeleton() + '<section class="tr-sub"><h2>' + esc(CFG.mainTitle || '') + '</h2>' + controls + '</section>' : '') +
-    '<section class="tr-cards" aria-label="Latest figures"><div class="tr-asof" data-r="asof">&nbsp;</div><div class="tr-card-grid' + (isLeader ? ' n3' : '') + '" data-r="cards"></div>' +
-      (isLeader ? '<div class="tr-rest" data-r="rest"></div>' : '') +
-      (CFG.seeAlso ? '<p class="tr-see"><a href="' + esc(CFG.seeAlso.href) + '">' + esc(CFG.seeAlso.label) + ' →</a></p>' : '') + '</section>' +
-    '<section class="tr-chart" aria-label="Trend chart">' +
+    (!SHOW.cards && !CFG.seeAlso ? '' : '<section class="tr-cards"' + (SHOW.cards ? ' aria-label="Latest figures"' : '') + '>' +
+      (SHOW.cards ? '<div class="tr-asof" data-r="asof">&nbsp;</div><div class="tr-card-grid' + (isLeader ? ' n3' : '') + '" data-r="cards"></div>' : '') +
+      (isLeader && SHOW.cards ? '<div class="tr-rest" data-r="rest"></div>' : '') +
+      (CFG.seeAlso ? '<p class="tr-see"><a href="' + esc(CFG.seeAlso.href) + '">' + esc(CFG.seeAlso.label) + ' →</a></p>' : '') + '</section>') +
+    '<section class="tr-chart' + (SHOW.cards ? '' : ' no-cards') + '" aria-label="Trend chart">' +
       '<div class="tr-plot" data-r="plot" role="img" aria-label="Chart"><div class="tr-status">Loading polling data…</div></div>' +
       '<div class="tr-under"><div class="tr-key">' +
         '<span><i style="width:20px;height:2.5px;background:' + INK + '"></i>Average</span>' +
-        '<span><i style="width:20px;height:10px;background:#DDDDDD"></i>Range of uncertainty</span>' +
-        '<span><i style="width:6px;height:6px;border-radius:50%;background:#A9ACA8"></i>Individual poll</span>' +
-      '</div><div class="tr-seg" role="group" aria-label="Time range" data-r="ranges"></div></div>' +
+        (SHOW.uncertainty ? '<span><i style="width:20px;height:10px;background:#DDDDDD"></i>Range of uncertainty</span>' : '') +
+        (SHOW.polls ? '<span><i style="width:6px;height:6px;border-radius:50%;background:#A9ACA8"></i>Individual poll</span>' : '') +
+      '</div>' + rangesHTML() + '</div>' +
       '<div class="tr-note" data-r="note"></div><div class="tr-source">Source: Britain Elects poll aggregate.</div>' +
     '</section>' +
     (isLeader && CFG.compare ? compareSkeleton() : '') +
-    '<section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>';
+    ARTICLES_HTML;
 
   function leadSkeleton() {
     var L = CFG.lead;
@@ -161,12 +205,14 @@
   };
 
   /* ---------- top: headline, dek, cards (always the latest data) ---------------------- */
+  /* ' among over-65s', or nothing on a page that only ever shows one group */
+  function amongText(g) { return S.index.groups.length > 1 ? ' among ' + g.short : ''; }
   function groupMeta() { return S.index.groups.filter(function (g) { return g.id === S.group; })[0] || S.index.groups[0]; }
 
   function renderTop() {
     var g = groupMeta(), days = S.index.changeDays || 60, gen = new Date(S.index.generated);
-    R.updated.textContent = 'Updated ' + gen.getUTCDate() + ' ' + MONTH[gen.getUTCMonth()] + ' ' + gen.getUTCFullYear();
-    R.asof.textContent = 'Latest data, ' + longDate(g.end) + ' \u00b7 changes on ' + days + ' days ago';
+    var changes = SHOW.cards && SHOW.changes;
+    showDates(R.updated, R.asof, longDate(gen / 864e5), longDate(g.end), changes ? ' \u00b7 changes on ' + days + ' days ago' : '');
     var html = '';
     if (!isLeader) {
       var sumNow = 0, sumAgo = 0;
@@ -182,7 +228,7 @@
       });
       var gap = Math.round(+f1(top.v) * 10 - +f1(second.v) * 10) / 10;
       R.dek.innerHTML = '<b style="color:' + top.st.ink + '">' + esc(cap(top.st.the)) + '</b> ' + (gap === 0 ? 'and' : 'lead') + ' <b style="color:' + second.st.ink + '">' + esc(second.st.the) + '</b> ' +
-        (gap === 0 ? 'are level among ' : 'by ' + f1(gap) + (gap === 1 ? ' point' : ' points') + ' among ') + esc(g.short) + '. ' + esc(CFG.dekTail || '') +
+        (gap === 0 ? 'are level' : 'by ' + f1(gap) + (gap === 1 ? ' point' : ' points')) + esc(amongText(g)) + '. ' + esc(CFG.dekTail || '') +
         (CFG.method ? ' <a href="' + esc(CFG.method) + '">How this works</a>' : '');
     } else {
       var pos = g.latest.Positive, neg = g.latest.Negative, net = pos - neg, netAgo = g.ago.Positive - g.ago.Negative;
@@ -193,15 +239,15 @@
       [['Positive', f1(pos), '%', pos - g.ago.Positive, P.fill], ['Negative', f1(neg), '%', neg - g.ago.Negative, N.fill], ['Net', signed(net), '', net - netAgo, INK]].forEach(function (c) {
         html += card(c[4], c[1], c[2], change(c[3]), c[0]);
       });
-      R.rest.textContent = 'The remaining ' + f1(Math.max(0, 100 - pos - neg)) + '% have no view either way or don’t know.';
+      if (R.rest) R.rest.textContent = 'The remaining ' + f1(Math.max(0, 100 - pos - neg)) + '% have no view either way or don’t know.';
     }
-    R.cards.innerHTML = html;
-    if (!isLeader) {   // the grid fits the number of tiles (5 parties without Others, or a 2-way question)
+    if (R.cards) R.cards.innerHTML = html;
+    if (R.cards && !isLeader) {   // the grid fits the number of tiles (5 parties without Others, or a 2-way question)
       var nt = R.cards.children.length;
       R.cards.className = 'tr-card-grid' + (nt <= 3 ? ' n3' : '');
       R.cards.style.setProperty('--n', nt);
     }
-    R.note.textContent = (CFG.note || '').replace('{bw}', g.bandwidthDays || '') + ' Changes are measured against the average ' + days + ' days before the latest data.';
+    R.note.textContent = (CFG.note || '').replace('{bw}', g.bandwidthDays || '') + (changes ? ' Changes are measured against the average ' + days + ' days before the latest data.' : '');
   }
 
   /* ---------- main chart -------------------------------------------------------------------- */
@@ -222,7 +268,7 @@
         for (var i = 0; i < s.ds.length; i++) if (s.ds[i] >= start && s.ds[i] <= end) idx.push(i);
         var stride = Math.max(1, Math.ceil(idx.length / (plotW / 2)));
         var keep = idx.filter(function (_, j) { return j % stride === 0 || j === idx.length - 1; });
-        keep.forEach(function (i) { vmax = Math.max(vmax, s.hi[i]); });
+        keep.forEach(function (i) { vmax = Math.max(vmax, SHOW.uncertainty ? s.hi[i] : s.m[i]); });
         return { s: s, idx: keep };
       }).filter(function (o) { return o.idx.length > 1; });
     });
@@ -246,13 +292,13 @@
       raw[p].forEach(function (o) {
         var up = o.idx.map(function (i) { return [X(o.s.ds[i]), Y(o.s.hi[i])]; });
         var dn = o.idx.slice().reverse().map(function (i) { return [X(o.s.ds[i]), Y(Math.max(0, o.s.lo[i]))]; });
-        bands += '<path d="' + pathOf(up.concat(dn)) + 'Z" fill="' + st.fill + '" fill-opacity="0.15"/>';
+        if (SHOW.uncertainty) bands += '<path d="' + pathOf(up.concat(dn)) + 'Z" fill="' + st.fill + '" fill-opacity="0.15"/>';
         var ln = pathOf(o.idx.map(function (i) { return [X(o.s.ds[i]), Y(o.s.m[i])]; }));
         lines += '<path d="' + ln + '" fill="none" stroke="' + HALO + '" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>' +
                  '<path d="' + ln + '" fill="none" stroke="' + st.fill + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
       });
       var d = '', r2 = (2 * R0).toFixed(1), rs = R0.toFixed(1);
-      data[p].polls.forEach(function (q) {
+      if (SHOW.polls) data[p].polls.forEach(function (q) {
         if (q[0] < start || q[0] > end || q[1] > yMax) return;
         d += 'M' + (X(q[0]) - R0).toFixed(1) + ',' + Y(q[1]).toFixed(1) + 'a' + rs + ',' + rs + ' 0 1,0 ' + r2 + ',0a' + rs + ',' + rs + ' 0 1,0 -' + r2 + ',0';
       });
@@ -313,11 +359,12 @@
     ov += '<div class="cur" style="left:' + xC.toFixed(1) + 'px;top:' + (c.MT - 32) + 'px;transform:' + ((hovering && !flip) ? 'translateX(-50%)' : 'translateX(-100%)') + '">' + date + '</div>';
     R.plot.querySelector('svg.cursor').innerHTML = svg;
     R.plot.querySelector('.labels').innerHTML = ov;
-    R.plot.setAttribute('aria-label', 'Line chart of ' + (isLeader ? 'views of ' + CFG.person : (CFG.chartNoun || 'voting intention')) + ' among ' + c.g.short + '. On ' + longDate(dC) + ': ' +
+    R.plot.setAttribute('aria-label', 'Line chart of ' + (isLeader ? 'views of ' + CFG.person : (CFG.chartNoun || 'voting intention')) + amongText(c.g) + '. On ' + longDate(dC) + ': ' +
       labels.map(function (l) { return l.st.name + ' ' + f1(l.v) + '%'; }).join(', ') + '.');
   }
 
   function renderRanges() {
+    if (!R.ranges) return;
     R.ranges.innerHTML = CFG.ranges.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === S.range) + '">' + esc(r.label) + '</button>'; }).join('');
   }
 
@@ -438,12 +485,12 @@
     ROOT_EL.innerHTML =
       '<section class="tr-head"><div class="tr-meta" data-r="updated">&nbsp;</div>' +
         '<h1 class="tr-title">' + esc(CFG.headline || '') + '</h1><p class="tr-dek" data-r="dek">&nbsp;</p>' +
-        '<div class="tr-controls"><label for="tr-group">' + esc(CFG.among) + '</label><div class="tr-select"><select id="tr-group" data-r="select"></select>' + chevron() + '</div></div></section>' +
-      '<section class="tr-cards" aria-label="Latest figures"><div class="tr-asof" data-r="asof">&nbsp;</div><div class="ld-grid" data-r="cards"></div></section>' +
-      '<section class="tr-chart" aria-label="Trend chart"><div class="tr-plot" data-r="plot" role="img" aria-label="Chart"><div class="tr-status">Loading polling data…</div></div>' +
-        '<div class="tr-under"><div class="tr-seg" role="group" aria-label="Measure" data-r="metrics"></div><div class="tr-seg" role="group" aria-label="Time range" data-r="ranges"></div></div>' +
+        (SHOW.groups === false ? '' : '<div class="tr-controls">' + groupControl(chevron()) + '</div>') + '</section>' +
+      (SHOW.cards ? '<section class="tr-cards" aria-label="Latest figures"><div class="tr-asof" data-r="asof">&nbsp;</div><div class="ld-grid" data-r="cards"></div></section>' : '') +
+      '<section class="tr-chart' + (SHOW.cards ? '' : ' no-cards') + '" aria-label="Trend chart"><div class="tr-plot" data-r="plot" role="img" aria-label="Chart"><div class="tr-status">Loading polling data…</div></div>' +
+        '<div class="tr-under"><div class="tr-seg" role="group" aria-label="Measure" data-r="metrics"></div>' + rangesHTML() + '</div>' +
         '<div class="tr-note" data-r="note"></div><div class="tr-source">Source: Britain Elects poll aggregate.</div></section>' +
-      '<section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>';
+      ARTICLES_HTML;
     var E = {};
     ROOT_EL.querySelectorAll('[data-r]').forEach(function (el) { E[el.getAttribute('data-r')] = el; });
     var params = new URLSearchParams(location.search);
@@ -477,10 +524,9 @@
     function renderTop() {
       var g = gm(), gen = new Date(T.index.generated), days = T.index.changeDays || 60, rows = ranked(), data = T.data[g.id];
       var P = series('Positive'), N = series('Negative');
-      E.updated.textContent = 'Updated ' + gen.getUTCDate() + ' ' + MONTH[gen.getUTCMonth()] + ' ' + gen.getUTCFullYear();
-      E.asof.textContent = 'Latest data, ' + longDate(g.end) + ' \u00b7 ranked by net rating';
+      showDates(E.updated, E.asof, longDate(gen / 864e5), longDate(g.end), ' \u00b7 ranked by net rating');
       var top = rows[0], next = rows[1];
-      E.dek.innerHTML = '<b style="color:' + top.ink + '">' + esc(top.L.name) + '</b> is the most popular party leader among ' + esc(g.short) + ', with a net rating of <b style="color:' + (top.net >= 0 ? P.ink : N.ink) + '">' + signed(top.net) + '</b>' +
+      E.dek.innerHTML = '<b style="color:' + top.ink + '">' + esc(top.L.name) + '</b> is the most popular party leader' + (T.index.groups.length > 1 ? ' among ' + esc(g.short) : '') + ', with a net rating of <b style="color:' + (top.net >= 0 ? P.ink : N.ink) + '">' + signed(top.net) + '</b>' +
         (next ? '; <b style="color:' + next.ink + '">' + esc(next.L.name) + '</b> is next on <b style="color:' + (next.net >= 0 ? P.ink : N.ink) + '">' + signed(next.net) + '</b>' : '') + '. ' + esc(CFG.dekTail || '');
       // sparklines share one scale so the cards can be compared
       var lo = 0, hi = 0, from = g.end - 365, lines = {};
@@ -489,14 +535,14 @@
         data[r.k].net.segs.forEach(function (s) { for (var i = 0; i < s.ds.length; i++) if (s.ds[i] >= from) { pts.push([s.ds[i], s.m[i]]); lo = Math.min(lo, s.m[i]); hi = Math.max(hi, s.m[i]); } });
         lines[r.k] = pts;
       });
-      E.cards.innerHTML = rows.map(function (r, i) {
+      if (E.cards) E.cards.innerHTML = rows.map(function (r, i) {
         var spark = '';
         if (lines[r.k] && lines[r.k].length > 1) {
           var sx = function (d) { return (d - from) / 365 * 200; }, sy = function (v) { return 4 + (hi - v) / ((hi - lo) || 1) * 28; };
           spark = '<svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="200" y1="' + sy(0).toFixed(1) + '" y2="' + sy(0).toFixed(1) + '" stroke="currentColor" stroke-opacity="0.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>' +
             '<path d="' + pathOf(lines[r.k].map(function (p) { return [sx(p[0]), sy(p[1])]; })) + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
         }
-        return '<a class="ld-card" href="' + esc(SITE_ROOT + r.L.url) + '" style="--fill:' + r.fill + ';--on:' + window.BE_SITE.on(r.fill) + '">' +
+        return '<a class="ld-card" href="' + esc(SITE_ROOT + r.L.url.replace(/^leaders\//, 'polls/leaders/')) + '" style="--fill:' + r.fill + ';--on:' + window.BE_SITE.on(r.fill) + '">' +
           '<span class="num">' + signed(r.net) + '<small>net</small></span>' +
           '<span class="pn">Positive <b>' + f1(r.pos) + '%</b><br>Negative <b>' + f1(r.neg) + '%</b></span>' + spark +
           '<span class="rule"></span><span class="lab"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.L.surname || r.L.name.split(' ').pop()) + '</span></span>' +
@@ -576,12 +622,12 @@
       ov += '<div class="cur" style="left:' + xC.toFixed(1) + 'px;top:' + (c.MT - 32) + 'px;transform:' + ((hovering && !flip) ? 'translateX(-50%)' : 'translateX(-100%)') + '">' + shortDate(dC) + '</div>';
       E.plot.querySelector('svg.cursor').innerHTML = svg;
       E.plot.querySelector('.labels').innerHTML = ov;
-      E.plot.setAttribute('aria-label', 'Line chart of party leaders’ ' + METRICS.filter(function (m) { return m.id === T.metric; })[0].label.toLowerCase() + ' among ' + c.g.short + '. On ' + longDate(dC) + ': ' +
+      E.plot.setAttribute('aria-label', 'Line chart of party leaders’ ' + METRICS.filter(function (m) { return m.id === T.metric; })[0].label.toLowerCase() + (T.index.groups.length > 1 ? ' among ' + c.g.short : '') + '. On ' + longDate(dC) + ': ' +
         labels.map(function (l) { return l.L.name + ' ' + fmt(l.v); }).join(', ') + '.');
     }
     function segs() {
       E.metrics.innerHTML = METRICS.map(function (m) { return '<button type="button" data-m="' + m.id + '" aria-pressed="' + (m.id === T.metric) + '">' + m.label + '</button>'; }).join('');
-      E.ranges.innerHTML = CFG.ranges.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === T.range) + '">' + esc(r.label) + '</button>'; }).join('');
+      if (E.ranges) E.ranges.innerHTML = CFG.ranges.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === T.range) + '">' + esc(r.label) + '</button>'; }).join('');
     }
     var raf = 0, pend = null;
     function hoverAt(e) {
@@ -594,8 +640,8 @@
     E.plot.addEventListener('pointerdown', hoverAt);
     E.plot.addEventListener('pointerleave', function () { T.hover = null; cursor(); });
     E.metrics.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; T.metric = b.dataset.m; T.hover = null; segs(); build(); });
-    E.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; T.range = +b.dataset.i; T.hover = null; segs(); build(); });
-    E.select.addEventListener('change', function () { pick(E.select.value); });
+    if (E.ranges) E.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; T.range = +b.dataset.i; T.hover = null; segs(); build(); });
+    if (E.select) E.select.addEventListener('change', function () { pick(E.select.value); });
     if (window.ResizeObserver) new ResizeObserver(function () {
       var r = E.plot.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
       if (w && (w !== T.width || h !== T.height)) { T.width = w; T.height = h; build(); }
@@ -612,19 +658,21 @@
         .catch(function () { E.plot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });
     }
     getJSON(TRACKER_URL + 'page.json').then(function (index) {
+      index.groups = offered(index.groups);
       T.index = index;
+      trimGroups(ROOT_EL, index.groups);
       if (!index.groups.some(function (g) { return g.id === T.group; })) T.group = index.groups[0].id;
       var html = '', section = null;
       index.groups.forEach(function (g) {
         if (g.section !== section) { if (section) html += '</optgroup>'; section = g.section; if (section) html += '<optgroup label="' + esc(section) + '">'; }
         html += '<option value="' + esc(g.id) + '"' + (g.id === T.group ? ' selected' : '') + '>' + esc(g.label) + '</option>';
       });
-      E.select.innerHTML = html + (section ? '</optgroup>' : '');
+      if (E.select) E.select.innerHTML = html + (section ? '</optgroup>' : '');
       segs();
       T.width = Math.round(E.plot.getBoundingClientRect().width);
       pick(T.group);
     }).catch(function () { E.plot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });
-    getJSON(ARTICLES_URL).then(function (f) { renderArticles(f, E.arts, E.artsec); }).catch(function () {});
+    if (SHOW.articles) getJSON(ARTICLES_URL).then(function (f) { renderArticles(f, E.arts, E.artsec); }).catch(function () {});
   }
 
 
@@ -749,8 +797,8 @@
     el.addEventListener('pointerleave', function () { var p = {}; p[key] = null; schedule(p, fn); });
   }
   pointer(R.plot, function () { return main; }, 'hover', renderCursor);
-  R.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.range = +b.dataset.i; S.hover = null; renderRanges(); buildMain(); });
-  R.select.addEventListener('change', function () { selectGroup(R.select.value); });
+  if (R.ranges) R.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.range = +b.dataset.i; S.hover = null; renderRanges(); buildMain(); });
+  if (R.select) R.select.addEventListener('change', function () { selectGroup(R.select.value); });
   if (R.lplot) {
     var leadAt = function (e) {
       var c = LD.geo; if (!c) return;
@@ -803,14 +851,16 @@
   }
 
   function loadIndex() { getJSON(TRACKER_URL + 'page.json').then(function (index) {
+    index.groups = offered(index.groups);
     S.index = index;
+    trimGroups(ROOT_EL, index.groups);
     if (!index.groups.some(function (g) { return g.id === S.group; })) S.group = index.groups[0].id;
     var html = '', section = null;
     index.groups.forEach(function (g) {
       if (g.section !== section) { if (section) html += '</optgroup>'; section = g.section; if (section) html += '<optgroup label="' + esc(section) + '">'; }
       html += '<option value="' + esc(g.id) + '"' + (g.id === S.group ? ' selected' : '') + '>' + esc(g.label) + '</option>';
     });
-    R.select.innerHTML = html + (section ? '</optgroup>' : '');
+    if (R.select) R.select.innerHTML = html + (section ? '</optgroup>' : '');
     renderRanges();
     if (index.compare && R.cplot) {
       index.compare.forEach(function (L) {
@@ -830,5 +880,5 @@
   }); }
   loadIndex();
   if (CFG.lead) loadLead();
-  getJSON(ARTICLES_URL).then(renderArticles).catch(function () {});
+  if (SHOW.articles) getJSON(ARTICLES_URL).then(function (f) { renderArticles(f); }).catch(function () {});
 })();

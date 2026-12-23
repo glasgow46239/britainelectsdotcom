@@ -28,6 +28,14 @@ Set in `assets/site.css`, under "CHART HEIGHTS": `.tr-plot` (main chart) and `.t
 - `tracker`: the benma tracker folder
 - `headline` (vi), or `person` and `role` (leader)
 - `among`: the label beside the dropdown
+- `show`: switches parts of the page off (everything is on by default), e.g. `{ "groups": false, "cards": false }`:
+  - `groups`: the "among" dropdown; `false` for the default group only, or a list of group ids to offer just those, e.g. `["overall", "scotland"]`. It hides itself when a tracker has only one group.
+  - `cards`: the boxes above the chart
+  - `changes`: the change figures in the boxes
+  - `uncertainty`: the shaded range around each line
+  - `polls`: the dots for individual polls
+  - `ranges`: the time-range buttons (the chart stays on `defaultRange`)
+  - `articles`: the Substack stories at the foot
 - `ranges`: time-range buttons, each `{ "label", "from"? }` or `{ "label", "days" }` (counted back from the latest data); `defaultRange` is an index
 - `seeAlso` (leader): `{ "label", "href" }`, a link under the cards
 - `markers`: vertical lines, `[date, label, short label?]`
@@ -36,4 +44,4 @@ Set in `assets/site.css`, under "CHART HEIGHTS": `.tr-plot` (main chart) and `.t
 - `articles`: `{ "match": regex or null, "kicker", "party" }`
 - `dataBase` (optional): where to read benma from; defaults to its `main` branch on GitHub
 
-`?group=scotland` in the address opens a page on that group.
+`?group=scotland` in the address opens a page on that group, if the page offers it.
