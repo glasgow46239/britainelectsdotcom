@@ -8,6 +8,7 @@ The Britain Elects website, on GitHub Pages (glasgow46239.github.io/britainelect
 - `assets/site.js`: shared header, footer and `BE_SITE.on()` (text colour on a fill). `assets/site.css`: shared styles; chart heights are in the CHART HEIGHTS block.
 - Pages: `polls/` (index of trackers), `polls/westminster/`, `polls/leaders/` and `polls/leaders/<surname>/`, `polls/economy/`, `polls/rejoin/`, `polls/independence/`. The old top-level folders (`leaders/`, `economy/`, `eu/`, `independence/`) only forward to these.
 - `TRACKERS` in `assets/site.js` is the one list behind the Polls drop-down and the index; add new trackers there.
+- `predicts/`: Britain Predicts, not a tracker page. `assets/predicts-model.js` is the seat model (copied from britainpredicts `iframe3_map.html`; keep the two the same), `assets/predicts.js` / `predicts.css` the page, `assets/constituencies-2024.geojson` the simplified seat boundaries.
 - Data comes live from benma (`raw.githubusercontent.com/glasgow46239/benma/main/...`) and colours from the style guide.
 
 ## Rules that bite
