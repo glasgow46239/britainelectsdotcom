@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scottish independence poll tracker | Britain Elects</title>
+<meta name="description" content="Should Scotland be an independent country? Britain Elects' Scottish independence poll tracker.">
+<link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
+<link rel="stylesheet" href="../../assets/site.css?v=20261223a">
+<script src="https://glasgow46239.github.io/style/be.js"></script>
+</head>
+<body>
+<div data-site-header data-active="polls"></div>
+<main id="tracker"></main>
+<script type="application/json" id="tracker-config">
+{
+  "type": "vi",
+  "tracker": "vi_indyref_all",
+  "headline": "Should Scotland be an independent country?",
+  "among": "Among",
+  "defaultGroup": "scotland",
+  "series": {
+    "Yes": {
+      "name": "Yes",
+      "fill": "#2A6FB0"
+    },
+    "No": {
+      "name": "No",
+      "fill": "#E07A1F",
+      "ink": "#B35A0E"
+    }
+  },
+  "dekTail": "The latest from Ben Walker's Britain Elects poll tracker.",
+  "chartNoun": "Scottish independence",
+  "ranges": [
+    {
+      "label": "Since 2020",
+      "from": "2020-01-01"
+    },
+    {
+      "label": "Earliest",
+      "from": "2015-01-01"
+    }
+  ],
+  "defaultRange": 1,
+  "markers": [
+    [
+      "2016-06-23",
+      "EU referendum",
+      "EU ref"
+    ],
+    [
+      "2017-06-08",
+      "GE 2017",
+      "GE '17"
+    ],
+    [
+      "2019-12-12",
+      "GE 2019",
+      "GE '19"
+    ],
+    [
+      "2021-05-06",
+      "Holyrood 2021",
+      "HR '21"
+    ],
+    [
+      "2024-07-04",
+      "GE 2024",
+      "GE '24"
+    ]
+  ],
+  "note": "Shares include don't knows, so they do not add to 100. The tracker runs to May 2024; newer polls are still to be added.",
+  "articles": {
+    "match": "independen|indyref|scotland"
+  }
+}
+</script>
+<div data-site-footer></div>
+<script src="../../assets/site.js?v=20261223a"></script>
+<script src="../../assets/tracker.js?v=20261223a"></script>
+</body>
+</html>

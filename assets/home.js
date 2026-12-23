@@ -90,7 +90,7 @@
           spark = '<svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="200" y1="' + sy(0).toFixed(1) + '" y2="' + sy(0).toFixed(1) + '" stroke="currentColor" stroke-opacity="0.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>' +
             '<path d="' + pathOf(p.map(function (q) { return [sx(q[0]), sy(q[1])]; })) + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
         }
-        return '<a class="ld-card" href="' + esc(root + r.L.url) + '" style="--fill:' + fill + ';--on:' + window.BE_SITE.on(fill) + '"><span class="num">' + signed(r.net) + '<small>net</small></span>' +
+        return '<a class="ld-card" href="' + esc(root + r.L.url.replace(/^leaders\//, 'polls/leaders/')) + '" style="--fill:' + fill + ';--on:' + window.BE_SITE.on(fill) + '"><span class="num">' + signed(r.net) + '<small>net</small></span>' +
           '<span class="pn">Positive <b>' + f1(r.pos) + '%</b><br>Negative <b>' + f1(r.neg) + '%</b></span>' + spark +
           '<span class="rule"></span><span class="lab"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.L.surname) + '</span></span><span class="role">' + esc(r.L.role) + '</span></a>';
       }).join('');

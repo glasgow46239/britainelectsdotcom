@@ -48,12 +48,7 @@
 
 .hm-arts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
 
-/* ---- trackers directory and subscribe band ------------------------------------------------- */
-.hm-dir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.hm-dir a { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 12px; border: 1px solid var(--be-border); border-radius: var(--be-radius); color: var(--be-ink); }
-.hm-dir a:hover { text-decoration: none; background: var(--be-surface); color: var(--be-ink); }
-.hm-dir b { font-size: 15px; }
-.hm-dir span { font-size: 14px; color: var(--be-ink-secondary); }
+/* ---- subscribe band ------------------------------------------------- */
 
 .hm-sub { margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 28px; background: var(--be-ink); color: var(--be-bg); border-radius: var(--be-radius); }
 .hm-sub h2 { margin: 0 0 4px; font-size: 1.5rem; }
@@ -68,7 +63,6 @@
   .hm-feed > .col:nth-of-type(1) { padding-right: 12px; }
   .hm-feed > .col:nth-of-type(2) { padding-left: 12px; }
   .hm-arts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm-dir { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .hm { padding-top: 20px; }
@@ -87,6 +81,5 @@
   .hm-lead .pic { margin-bottom: 18px; }
   .hm-lead p { font-size: 17px; }
   .hm-arts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .hm-dir { grid-template-columns: minmax(0, 1fr); }
   .hm-sub { padding: 22px 18px; }
 }
