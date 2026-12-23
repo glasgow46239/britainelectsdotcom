@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What would the polls mean in seats? — Britain Predicts</title>
+<meta name="description" content="Britain Predicts, the Britain Elects election model: what today's polls would mean in seats, for every constituency in Britain. Type in your own vote shares to make your own forecast.">
+<meta property="og:title" content="What would the polls mean in seats? — Britain Predicts">
+<meta property="og:description" content="What today's polls would mean in seats, for every constituency in Britain. Make your own forecast.">
+<meta property="og:image" content="https://glasgow46239.github.io/style/logo/png/wordmark.png">
+<link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261222c">
+<link rel="stylesheet" href="../assets/predicts.css?v=20261223">
+<script src="https://glasgow46239.github.io/style/be.js"></script>
+</head>
+<body>
+<div data-site-header data-active="predicts"></div>
+<main class="tr wrap pr" id="predicts">
+  <section class="tr-head">
+    <div class="tr-meta" data-r="updated">&nbsp;</div>
+    <h1 class="tr-title">What would the polls mean in seats?</h1>
+    <p class="tr-dek" data-r="dek">Loading the forecast&hellip;</p>
+    <div class="tr-controls">
+      <div class="tr-select"><select data-r="region" aria-label="Nation or region" disabled><option>All of Britain</option></select><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M1 5l4-4 4 4M1 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+      <div class="pr-switch"><span id="pr-tac">Tactical voting</span><div class="tr-seg" data-r="tactical" role="group" aria-labelledby="pr-tac"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></div></div>
+    </div>
+  </section>
+
+  <section class="tr-cards" aria-label="Seats and vote shares">
+    <div class="tr-asof">Seats, and change on 2024</div>
+    <div class="tr-card-grid pr-tiles" data-r="tiles"></div>
+    <div class="pr-hint"><span data-r="total" aria-live="polite">&nbsp;</span><div>
+      <button type="button" class="pr-btn" data-r="fit" hidden>Adjust to 100%</button>
+      <button type="button" class="pr-btn ink" data-r="reset" hidden>Back to the Poll Tracker</button></div></div>
+    <div data-r="majority">
+      <div class="pr-maj"><div class="pr-maj-lab"><b>326</b> for a majority</div><div class="pr-maj-bar" data-r="bar"></div><div class="pr-maj-line"></div></div>
+      <p class="pr-maj-note">The grey block is Northern Ireland&rsquo;s 18 seats, which the model does not project.</p>
+    </div>
+  </section>
+
+  <section class="tr-section" aria-labelledby="pr-map-h">
+    <header><h2 id="pr-map-h" data-r="maphead">The seats behind the numbers</h2><p data-r="mapdek">&nbsp;</p></header>
+    <div class="pr-tools">
+      <div class="tr-seg" data-r="mode" role="group" aria-label="What the map shows"><button type="button" data-v="winner" aria-pressed="true">Winner</button><button type="button" data-v="changes" aria-pressed="false">Changing hands</button><button type="button" data-v="share" aria-pressed="false">Share</button><button type="button" data-v="swing" aria-pressed="false">Swing</button></div>
+      <div class="tr-select" data-r="partywrap" hidden><select data-r="party" aria-label="Party"></select><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M1 5l4-4 4 4M1 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    </div>
+    <div class="pr-body">
+      <div class="pr-map">
+        <div class="pr-canvas" data-r="map"></div>
+        <div class="pr-chip" data-r="hover" hidden></div>
+        <div class="pr-legend" data-r="legend" hidden></div>
+        <div class="tr-status" data-r="mapstatus">Loading the map&hellip;</div>
+      </div>
+      <div class="pr-side">
+        <input class="pr-find" data-r="find" type="search" placeholder="Find a constituency" aria-label="Find a constituency" autocomplete="off">
+        <div class="pr-seat" data-r="seat" hidden></div>
+        <div class="tr-seg" data-r="which" role="group" aria-label="Which seats to list"><button type="button" data-v="close" aria-pressed="true">Closest seats</button><button type="button" data-v="changes" aria-pressed="false">Changing hands</button></div>
+        <div class="pr-list" data-r="list" tabindex="0" role="region" aria-label="Seats"></div>
+      </div>
+    </div>
+    <div class="pr-foot"><p>Britain Predicts applies the change in each nation and region&rsquo;s polling since 2024 to every seat, adjusted for local results and candidates, then allows for tactical voting. It covers the 632 seats in England, Scotland and Wales.</p>
+      <button type="button" class="pr-btn" data-r="csv" disabled>Download every seat (CSV)</button></div>
+    <div class="tr-source">Source: Britain Elects poll aggregate and Britain Predicts. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://openfreemap.org">OpenFreeMap</a>.</div>
+  </section>
+
+  <section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>
+</main>
+<div data-site-footer></div>
+<script src="../assets/site.js?v=20261222c"></script>
+<script src="../assets/predicts-model.js?v=20261223"></script>
+<script src="../assets/predicts.js?v=20261223"></script>
+</body>
+</html>
