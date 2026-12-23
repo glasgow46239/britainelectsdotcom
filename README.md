@@ -9,14 +9,19 @@ The Britain Elects website: poll trackers built on one shared template.
 | Data | `glasgow46239/benma` | Nightly Action smooths the polls and `pipeline/export_page.py` writes `page.json` + `page-<group>.json` per tracker; `pipeline/articles.py` writes `site/articles.json` from the Substack feed |
 | Look | `glasgow46239/style` | `be.css`, `be.js` and the logo files: colours, type, party names |
 | Template | `assets/` here | `site.js` (header and footer), `site.css` (layout), `tracker.js` (cards, charts, comparison, articles) |
-| Pages | e.g. `index.html`, `leaders/burnham/` | A thin HTML file with its own headline, labels and ranges in `<script id="tracker-config">` |
+| Pages | e.g. `polls/westminster/`, `polls/leaders/burnham/` | A thin HTML file with its own headline, labels and ranges in `<script id="tracker-config">` |
 
 A change to `assets/` or to the style guide reaches every page on the next load.
 
 ## Adding a tracker page
 
 1. In benma, give the tracker's `config.json` a `"page"` block (see the docstring in `pipeline/export_page.py`).
-2. Here, copy `leaders/burnham/index.html` (leader) or `index.html` (voting intention) to a new folder, fix the relative `assets/` paths, and edit the JSON in `tracker-config`: `tracker`, `headline` or `person`, `among`, `ranges`, `markers`, `note`, `articles`.
+2. Here, copy `polls/leaders/burnham/index.html` (leader) or `polls/westminster/index.html` (voting intention) to a new folder under `polls/`, fix the relative `assets/` paths, and edit the JSON in `tracker-config`: `tracker`, `headline` or `person`, `among`, `ranges`, `markers`, `note`, `articles`.
+3. Add a line to `TRACKERS` in `assets/site.js`. That one list fills the Polls drop-down (`menu: true`) and the index at `polls/`.
+
+## Addresses
+
+Every tracker lives under `polls/`; `polls/` itself is the index. The folders `economy/`, `eu/`, `independence/` and `leaders/` only forward old links to the new addresses.
 
 ## Chart heights
 

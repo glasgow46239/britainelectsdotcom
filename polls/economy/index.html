@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who do voters trust on the economy? | Britain Elects</title>
+<meta name="description" content="Which party do British voters trust most on the economy? Britain Elects' poll tracker, with Labour v Conservative and all-party questions.">
+<link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
+<link rel="stylesheet" href="../../assets/site.css?v=20261223b">
+<script src="https://glasgow46239.github.io/style/be.js"></script>
+</head>
+<body>
+<div data-site-header data-active="polls"></div>
+<main id="tracker"></main>
+<script type="application/json" id="tracker-config">
+{
+  "type": "vi",
+  "tracker": "best_econ_parties",
+  "headline": "Who do voters trust on the economy?",
+  "show": { "groups": false },
+  "askedLabel": "Asked as",
+  "askedAs": [
+    { "id": "all", "label": "All parties", "tracker": "best_econ_parties" },
+    { "id": "lab-con", "label": "Labour v Conservative", "tracker": "best_econ_all" }
+  ],
+  "dekTail": "The latest from Ben Walker's Britain Elects poll tracker.",
+  "noOthers": true,
+  "chartNoun": "trust on the economy",
+  "mainTitle": "Which party do voters trust most on the economy?",
+  "lead": {
+    "title": "Labour's lead over the Conservatives",
+    "a": "Lab", "b": "Con", "from": "2022-01-01",
+    "series": [
+      { "tracker": "best_econ_all", "label": "Labour v Conservative", "short": "Lab v Con" },
+      { "tracker": "best_econ_parties", "label": "All parties offered", "short": "All", "dash": true }
+    ],
+    "note": "Pollsters ask this two ways: a straight choice between Labour and the Conservatives, or a list of every party. Dots are individual polls (filled: Labour v Conservative; rings: all parties). Lines are Britain Elects averages; a pollster that is currently running high or low against the others is adjusted towards them."
+  },
+  "defaultGroup": "overall",
+  "ranges": [
+    { "label": "Since 2025", "from": "2025-05-01" },
+    { "label": "Since 2024", "from": "2024-07-04" },
+    { "label": "Since 2010", "from": "2010-01-01" },
+    { "label": "Earliest", "from": "1964-01-01" }
+  ],
+  "defaultRange": 0,
+  "markers": [
+    ["2010-05-06", "GE 2010", "GE '10"],
+    ["2015-05-07", "GE 2015", "GE '15"],
+    ["2017-06-08", "GE 2017", "GE '17"],
+    ["2019-12-12", "GE 2019", "GE '19"],
+    ["2024-07-04", "GE 2024", "GE '24"]
+  ],
+  "note": "Shares include don't knows, so they do not add to 100. Smoothed separately before and after the 2024 general election.",
+  "articles": { "match": "econom" }
+}
+</script>
+<div data-site-footer></div>
+<script src="../../assets/site.js?v=20261223a"></script>
+<script src="../../assets/tracker.js?v=20261223b"></script>
+</body>
+</html>
