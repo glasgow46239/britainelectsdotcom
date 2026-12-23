@@ -702,7 +702,7 @@
   function buildLead() {
     if (!LD.series || !LD.width) return;
     var L = CFG.lead, a = L.a, b = L.b, W = LD.width, narrow = W < 640, H = plotHeight(R.lplot, 360);
-    var ML = narrow ? 30 : 40, MR = narrow ? 112 : 150, MT = 44, MB = 34;
+    var ML = narrow ? 30 : 40, MR = narrow ? 124 : 215, MT = 44, MB = 34;
     var start = isoDay(L.from), end = Math.max.apply(null, LD.series.map(function (x) { return x.g.end; }));
     var span = end - start, plotW = W - ML - MR, lo = 0, hi = 0;
     LD.series.forEach(function (x) {
