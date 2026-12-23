@@ -66,6 +66,7 @@ button, select { font: inherit; color: inherit; }
 .tr-dek { margin: 0 auto; max-width: 700px; font-size: 18px; color: var(--be-ink-secondary); text-wrap: pretty; }
 .tr-dek b { font-weight: 700; }
 .tr-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin-top: 24px; }
+.tr-controls[hidden], .tr-controls > [hidden] { display: none; }
 .tr-select { position: relative; }
 .tr-select select { appearance: none; -webkit-appearance: none; min-height: 44px; min-width: 250px; padding: 0 40px 0 12px; border: 1px solid #CCCCCC; border-radius: var(--be-radius); background: var(--be-bg); font-size: 16px; font-weight: 700; cursor: pointer; }
 .tr-select select:hover { background: var(--be-surface); }
@@ -91,6 +92,7 @@ button, select { font: inherit; color: inherit; }
 
 /* ---- tracker: charts ---------------------------------------------------- */
 .tr-chart { margin-top: 44px; }
+.tr-chart.no-cards { margin-top: 24px; } /* boxes switched off: the chart moves up */
 /* CHART HEIGHTS: change them here. The charts redraw to fit whatever height these give.
    .tr-plot is the main tracker chart; .tr-plot.cmp is the comparison chart on leader pages. */
 .tr-plot { position: relative; width: 100%; height: 480px; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
@@ -219,6 +221,6 @@ button, select { font: inherit; color: inherit; }
 .tr-sub .tr-controls { margin-top: 0; justify-content: flex-end; }
 .tr-sub .tr-select select { min-width: 200px; }
 @media (max-width: 640px) {
-  .tr-sub .tr-controls { justify-content: flex-start; }
+  .tr-sub .tr-controls { justify-content: flex-start; width: 100%; }
   .tr-sub .tr-select, .tr-sub .tr-select select { width: 100%; }
 }
