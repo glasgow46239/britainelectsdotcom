@@ -16,14 +16,19 @@
  * Everything is on unless switched off:
  *   groups       the "among" dropdown. false = the default group only; a list of group ids = only those.
  *                It also hides itself when a tracker has just one group.
- *   cards        the boxes above the chart (their date line moves up beside "Updated")
+ *   cards        the boxes above the chart
  *   changes      the change figures in the boxes
  *   uncertainty  the shaded range around each line
  *   polls        the dots for individual polls
  *   ranges       the time-range buttons (the chart stays on defaultRange)
  *   articles     the Substack stories at the foot
+ * Off unless switched on:
+ *   table        a table of the latest polls under the chart (true, or how many to list at first; 10 if true)
  * The "leaders" page takes groups, cards, ranges and articles. The lead chart, comparison and "asked as"
  * dropdown appear only when the config has a "lead", "compare" or "askedAs" block.
+ *
+ * "axis" sets the vertical axis of the main chart. Leave it out to start at zero, "fit" to close in on the
+ * lines and polls, or give the ends yourself, e.g. [30, 60].
  */
 (function () {
   'use strict';
@@ -42,7 +47,7 @@
   var MINUS = '−';
 
   /* ---------- what this page displays (see the top of this file) ------------------------ */
-  var SHOW = { groups: true, cards: true, changes: true, uncertainty: true, polls: true, ranges: true, articles: true };
+  var SHOW = { groups: true, cards: true, changes: true, uncertainty: true, polls: true, ranges: true, articles: true, table: false };
   Object.keys(CFG.show || {}).forEach(function (k) {
     if (k in SHOW) SHOW[k] = CFG.show[k]; else console.warn('tracker-config: unknown "show" setting "' + k + '"');
   });
@@ -63,12 +68,8 @@
   function groupControl(icon) {
     return SHOW.groups === false ? '' : '<label for="tr-group" data-group-control>' + esc(CFG.among) + '</label><div class="tr-select" data-group-control><select id="tr-group" data-r="select"></select>' + icon + '</div>';
   }
+  function latestLine(day) { return 'Latest data: ' + longDate(day); }
   var ARTICLES_HTML = !SHOW.articles ? '' : '<section class="tr-section arts-sec" aria-labelledby="arts-h" data-r="artsec" hidden><div class="arts-head"><h2 id="arts-h">From Britain Elects</h2><a href="https://britainelects.substack.com">All articles on Substack</a></div><div class="arts" data-r="arts"></div></section>';
-  /* the date of the latest data: above the boxes, or beside "Updated" when there are none */
-  function showDates(updatedEl, asofEl, updated, latest, tail) {
-    updatedEl.textContent = 'Updated ' + updated + (asofEl ? '' : ' \u00b7 latest data, ' + latest);
-    if (asofEl) asofEl.textContent = 'Latest data, ' + latest + tail;
-  }
   function rangesHTML() { return SHOW.ranges ? '<div class="tr-seg" role="group" aria-label="Time range" data-r="ranges"></div>' : ''; }
 
   /* ---------- helpers ------------------------------------------------------------------ */
@@ -174,6 +175,7 @@
       '</div>' + rangesHTML() + '</div>' +
       '<div class="tr-note" data-r="note"></div><div class="tr-source">Source: Britain Elects poll aggregate.</div>' +
     '</section>' +
+    (SHOW.table ? tableSkeleton() : '') +
     (isLeader && CFG.compare ? compareSkeleton() : '') +
     ARTICLES_HTML;
 
@@ -185,6 +187,12 @@
       }).join('') + '</div></header>' +
       '<div class="tr-plot lead" data-r="lplot" role="img" aria-label="Chart of the lead"><div class="tr-status">Loading polling data…</div></div>' +
       '<div class="tr-note">' + esc(L.note || '') + '</div></section>';
+  }
+  function tableSkeleton() {
+    return '<section class="tr-polls" aria-labelledby="polls-h" data-r="pollsec" hidden><h2 id="polls-h">Latest polls</h2>' +
+      '<table><thead data-r="phead"></thead><tbody data-r="pbody"></tbody></table>' +
+      '<div class="tr-more"><button type="button" data-r="pmore" hidden></button></div>' +
+      '<p class="tr-note">Dates are the middle of the fieldwork.</p></section>';
   }
   function compareSkeleton() {
     return '<section class="tr-section" aria-labelledby="cmp-h"><header><h2 id="cmp-h">' + esc(CFG.compare.title) + '</h2><p>' + esc(CFG.compare.dek) + '</p></header>' +
@@ -210,9 +218,12 @@
   function groupMeta() { return S.index.groups.filter(function (g) { return g.id === S.group; })[0] || S.index.groups[0]; }
 
   function renderTop() {
-    var g = groupMeta(), days = S.index.changeDays || 60, gen = new Date(S.index.generated);
+    var g = groupMeta(), days = S.index.changeDays || 60;
     var changes = SHOW.cards && SHOW.changes;
-    showDates(R.updated, R.asof, longDate(gen / 864e5), longDate(g.end), changes ? ' \u00b7 changes on ' + days + ' days ago' : '');
+    // the date leads the page. Where a lead chart comes first, that chart sets it (loadLead) and the boxes keep their own
+    if (!CFG.lead) R.updated.textContent = latestLine(g.end);
+    if (R.asof) R.asof.textContent = CFG.lead ? 'Latest data, ' + longDate(g.end) + (changes ? ' \u00b7 changes on ' + days + ' days ago' : '')
+      : changes ? 'Changes on ' + days + ' days ago' : 'Latest averages';
     var html = '';
     if (!isLeader) {
       var sumNow = 0, sumAgo = 0;
@@ -247,7 +258,7 @@
       R.cards.className = 'tr-card-grid' + (nt <= 3 ? ' n3' : '');
       R.cards.style.setProperty('--n', nt);
     }
-    R.note.textContent = (CFG.note || '').replace('{bw}', g.bandwidthDays || '') + (changes ? ' Changes are measured against the average ' + days + ' days before the latest data.' : '');
+    R.note.textContent = (CFG.note || '').replace('{bw}', g.bandwidthDays || '') + (changes ? ' Changes are measured against the average ' + days + ' days before the latest data.' : '') + (CFG.axis && CFG.axis[0] !== 0 ? ' The vertical axis does not start at zero.' : '');
   }
 
   /* ---------- main chart -------------------------------------------------------------------- */
@@ -272,26 +283,33 @@
         return { s: s, idx: keep };
       }).filter(function (o) { return o.idx.length > 1; });
     });
-    var yMax = Math.max(isLeader ? 40 : 30, Math.ceil((vmax + 4) / 10) * 10);
-    function Y(v) { return MT + (1 - v / yMax) * (H - MT - MB); }
+    var yMin = 0, yMax = Math.max(isLeader ? 40 : 30, Math.ceil((vmax + 4) / 10) * 10);
+    if (CFG.axis) { var ax = closeAxis(g, data, raw, start, end); yMin = ax[0]; yMax = ax[1]; }
+    var yStep = yMax - yMin <= 30 ? 5 : 10;
+    function Y(v) { return MT + (yMax - v) / (yMax - yMin) * (H - MT - MB); }
     var R0 = narrow ? 1.8 : 2.4, svg = '', ov = '';
-    for (var v = 0; v <= yMax; v += 10) {
+    for (var v = yMin; v <= yMax; v += yStep) {
       svg += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + GRID + '"/>';
       ov += '<div class="yl" style="top:' + (Y(v) - 7).toFixed(1) + 'px;width:' + (ML - 6) + 'px">' + (v === yMax ? v + '%' : v) + '</div>';
     }
-    var markers = (CFG.markers || []).map(function (m) { return [isoDay(m[0]), m[1]]; }).filter(function (m) { return m[0] > start + 20 && m[0] < end; });
+    var markers = (CFG.markers || []).map(function (m) { return [isoDay(m[0]), m[1], m[2]]; }).filter(function (m) { return m[0] > start + 20 && m[0] < end; });
     var lastX = -1e9;
-    markers.forEach(function (m) {
+    markers.forEach(function (m, k) {
       var x = X(m[0]);
       svg += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + MT + '" y2="' + (H - MB) + '" stroke="#A9ACA8" stroke-dasharray="3 3"/>';
-      if (x - lastX > (narrow ? 44 : 60)) { ov += '<div class="ml" style="left:' + x.toFixed(1) + 'px;top:' + (MT + 2) + 'px">' + esc(narrow && m[2] ? m[2] : m[1]) + '</div>'; lastX = x; }
+      if (x - lastX > (narrow ? 44 : 60)) {
+        var txt = narrow && m[2] ? m[2] : m[1], right = x - txt.length * 7.5 - 5 < ML;   // no room on the left: label the other side
+        if (right && m[2] && markers[k + 1] && X(markers[k + 1][0]) - x < txt.length * 7.5 + 8) txt = m[2];
+        ov += '<div class="ml' + (right ? ' right' : '') + '" style="left:' + x.toFixed(1) + 'px;top:' + (MT + 2) + 'px">' + esc(txt) + '</div>';
+        lastX = right ? x + txt.length * 7.5 : x;
+      }
     });
     var bands = '', dots = '', lines = '';
     g.lines.forEach(function (p) {
       var st = series(p);
       raw[p].forEach(function (o) {
-        var up = o.idx.map(function (i) { return [X(o.s.ds[i]), Y(o.s.hi[i])]; });
-        var dn = o.idx.slice().reverse().map(function (i) { return [X(o.s.ds[i]), Y(Math.max(0, o.s.lo[i]))]; });
+        var up = o.idx.map(function (i) { return [X(o.s.ds[i]), Y(Math.min(yMax, o.s.hi[i]))]; });
+        var dn = o.idx.slice().reverse().map(function (i) { return [X(o.s.ds[i]), Y(Math.max(yMin, o.s.lo[i]))]; });
         if (SHOW.uncertainty) bands += '<path d="' + pathOf(up.concat(dn)) + 'Z" fill="' + st.fill + '" fill-opacity="0.15"/>';
         var ln = pathOf(o.idx.map(function (i) { return [X(o.s.ds[i]), Y(o.s.m[i])]; }));
         lines += '<path d="' + ln + '" fill="none" stroke="' + HALO + '" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>' +
@@ -299,7 +317,7 @@
       });
       var d = '', r2 = (2 * R0).toFixed(1), rs = R0.toFixed(1);
       if (SHOW.polls) data[p].polls.forEach(function (q) {
-        if (q[0] < start || q[0] > end || q[1] > yMax) return;
+        if (q[0] < start || q[0] > end || q[1] > yMax || q[1] < yMin) return;
         d += 'M' + (X(q[0]) - R0).toFixed(1) + ',' + Y(q[1]).toFixed(1) + 'a' + rs + ',' + rs + ' 0 1,0 ' + r2 + ',0a' + rs + ',' + rs + ' 0 1,0 -' + r2 + ',0';
       });
       if (d) dots += '<path d="' + d + '" fill="' + st.fill + '" fill-opacity="' + (isLeader ? 0.3 : 0.26) + '"/>';
@@ -316,6 +334,19 @@
     R.plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + svg + '</svg><div class="ov">' + ov + '</div>' +
       '<svg class="cursor" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"></svg><div class="ov labels"></div>';
     renderCursor();
+  }
+
+  /* the ends of a vertical axis that doesn't start at zero: set in the config, or "fit" for the nearest
+     fives around the lines and polls in view (the shaded range is cut off at the ends) */
+  function closeAxis(g, data, raw, start, end) {
+    if (Array.isArray(CFG.axis)) return CFG.axis;
+    var lo = 100, hi = 0;
+    function see(v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    g.lines.forEach(function (p) {
+      raw[p].forEach(function (o) { o.idx.forEach(function (i) { see(o.s.m[i]); }); });
+      if (SHOW.polls) data[p].polls.forEach(function (q) { if (q[0] >= start && q[0] <= end) see(q[1]); });
+    });
+    return [Math.max(0, Math.floor((lo - 1) / 5) * 5), Math.min(100, Math.ceil((hi + 1) / 5) * 5)];
   }
 
   function xTicks(start, end, plotW, narrow) {
@@ -367,6 +398,43 @@
     if (!R.ranges) return;
     R.ranges.innerHTML = CFG.ranges.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === S.range) + '">' + esc(r.label) + '</button>'; }).join('');
   }
+
+  /* ---------- latest polls table ------------------------------------------------------------ */
+  var PT = { rows: null, first: SHOW.table === true ? 10 : +SHOW.table || 10, all: false };
+  /* polls-<group>.json is written by benma beside the group's own file; without it the table stays hidden */
+  function loadTable(g) {
+    if (!R.pollsec) return;
+    var url = TRACKER_URL + 'polls-' + g.id + '.json';
+    PT.url = url; PT.all = false;
+    getJSON(url).then(function (rows) { if (PT.url === url) { PT.rows = rows; renderTable(g); } })
+      .catch(function () { if (PT.url === url) R.pollsec.hidden = true; });
+  }
+  function renderTable(g) {
+    var rows = PT.all ? PT.rows : PT.rows.slice(0, PT.first), cols = isLeader ? ['Positive', 'Negative'] : g.cards;
+    var sizes = rows.some(function (r) { return r.n; });
+    function size(r) { return r.n ? r.n.toLocaleString('en-GB') : '\u2013'; }
+    R.pollsec.hidden = !rows.length;
+    R.phead.innerHTML = '<tr><th scope="col">Pollster</th><th scope="col" class="wide">Date</th>' + (sizes ? '<th scope="col" class="wide r">Sample</th>' : '') +
+      cols.map(function (p) { var st = series(p); return '<th scope="col" class="r" style="color:' + st.ink + '">' + esc(st.short) + '</th>'; }).join('') +
+      '<th scope="col" class="r">' + (isLeader ? 'Net' : 'Lead') + '</th></tr>';
+    R.pbody.innerHTML = rows.map(function (r) {
+      var vals = cols.map(function (p) { return { p: p, v: r.v[p] == null ? null : r.v[p] / 10 }; });
+      var seen = vals.filter(function (x) { return x.v != null; }).sort(function (a, b) { return b.v - a.v; }), last = '\u2013', ink = INK;
+      if (isLeader && seen.length === 2) { var net = (r.v.Positive - r.v.Negative) / 10; last = signed(net); ink = series(net >= 0 ? 'Positive' : 'Negative').ink; }
+      else if (seen.length > 1) {
+        var gap = Math.round(seen[0].v * 10 - seen[1].v * 10) / 10;
+        last = gap === 0 ? 'Tie' : esc(series(seen[0].p).short) + ' +' + num(gap);
+        if (gap) ink = series(seen[0].p).ink;
+      }
+      return '<tr><th scope="row">' + esc(r.who) + '<small>' + shortDate(r.d) + (r.n && cols.length < 4 ? ' <span>\u00b7 ' + size(r) + ' people</span>' : '') + '</small></th><td class="wide">' + shortDate(r.d) + '</td>' +
+        (sizes ? '<td class="wide r f">' + size(r) + '</td>' : '') +
+        vals.map(function (x) { return '<td class="r f">' + (x.v == null ? '\u2013' : num(x.v)) + '</td>'; }).join('') +
+        '<td class="r lead" style="color:' + ink + '">' + last + '</td></tr>';
+    }).join('');
+    R.pmore.hidden = PT.rows.length <= PT.first;
+    R.pmore.textContent = PT.all ? 'Show fewer' : 'Show the last ' + PT.rows.length + ' polls';
+  }
+  function num(v) { return v % 1 ? v.toFixed(1) : String(v); }   // as published: 44, or 28.8
 
   /* ---------- leader comparison ------------------------------------------------------------ */
   var cmp = null;
@@ -522,9 +590,10 @@
     }
 
     function renderTop() {
-      var g = gm(), gen = new Date(T.index.generated), days = T.index.changeDays || 60, rows = ranked(), data = T.data[g.id];
+      var g = gm(), rows = ranked(), data = T.data[g.id];
       var P = series('Positive'), N = series('Negative');
-      showDates(E.updated, E.asof, longDate(gen / 864e5), longDate(g.end), ' \u00b7 ranked by net rating');
+      E.updated.textContent = latestLine(g.end);
+      if (E.asof) E.asof.textContent = 'Ranked by net rating';
       var top = rows[0], next = rows[1];
       E.dek.innerHTML = '<b style="color:' + top.ink + '">' + esc(top.L.name) + '</b> is the most popular party leader' + (T.index.groups.length > 1 ? ' among ' + esc(g.short) : '') + ', with a net rating of <b style="color:' + (top.net >= 0 ? P.ink : N.ink) + '">' + signed(top.net) + '</b>' +
         (next ? '; <b style="color:' + next.ink + '">' + esc(next.L.name) + '</b> is next on <b style="color:' + (next.net >= 0 ? P.ink : N.ink) + '">' + signed(next.net) + '</b>' : '') + '. ' + esc(CFG.dekTail || '');
@@ -688,6 +757,7 @@
       });
     })).then(function (all) {
       LD.series = all;
+      R.updated.textContent = latestLine(Math.max.apply(null, all.map(function (x) { return x.g.end; })));
       LD.width = Math.round(R.lplot.getBoundingClientRect().width);
       buildLead();
     }).catch(function () { R.lplot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });
@@ -797,6 +867,7 @@
     el.addEventListener('pointerleave', function () { var p = {}; p[key] = null; schedule(p, fn); });
   }
   pointer(R.plot, function () { return main; }, 'hover', renderCursor);
+  if (R.pmore) R.pmore.addEventListener('click', function () { PT.all = !PT.all; renderTable(groupMeta()); });
   if (R.ranges) R.ranges.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.range = +b.dataset.i; S.hover = null; renderRanges(); buildMain(); });
   if (R.select) R.select.addEventListener('change', function () { selectGroup(R.select.value); });
   if (R.lplot) {
@@ -845,6 +916,7 @@
     var u = new URL(location.href); if (id === (CFG.defaultGroup || 'overall')) u.searchParams.delete('group'); else u.searchParams.set('group', id);
     history.replaceState(null, '', u);
     renderTop();
+    loadTable(g);
     if (S.groups[id]) { buildMain(); return; }
     getJSON(TRACKER_URL + g.file).then(function (raw) { S.groups[id] = decodeGroup(raw); if (S.group === id) buildMain(); })
       .catch(function () { R.plot.innerHTML = '<div class="tr-status">Polling data could not be loaded</div>'; });

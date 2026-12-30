@@ -41,6 +41,8 @@ Set in `assets/site.css`, under "CHART HEIGHTS": `.tr-plot` (main chart) and `.t
   - `polls`: the dots for individual polls
   - `ranges`: the time-range buttons (the chart stays on `defaultRange`)
   - `articles`: the Substack stories at the foot
+  - `table`: a table of the latest polls under the chart. Off unless you set it: `true` lists 10, or give a number. A button opens up to 50. benma writes the polls for every tracker, so nothing else is needed.
+- `axis`: the main chart's vertical axis. Leave it out to start at zero, use `"fit"` to close in on the lines and polls, or set the ends, e.g. `[30, 60]`.
 - `ranges`: time-range buttons, each `{ "label", "from"? }` or `{ "label", "days" }` (counted back from the latest data); `defaultRange` is an index
 - `seeAlso` (leader): `{ "label", "href" }`, a link under the cards
 - `markers`: vertical lines, `[date, label, short label?]`
