@@ -11,7 +11,7 @@
 <link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
 <link rel="stylesheet" href="../assets/site.css?v=20261223d">
-<link rel="stylesheet" href="../assets/predicts.css?v=20261223">
+<link rel="stylesheet" href="../assets/predicts.css?v=20261231">
 <script src="https://glasgow46239.github.io/style/be.js"></script>
 </head>
 <body>
@@ -28,19 +28,20 @@
   </section>
 
   <section class="tr-cards" aria-label="Seats and vote shares">
+    <div class="pr-source"><div class="tr-seg" data-r="source" role="group" aria-label="Vote shares to use"><button type="button" data-v="polls" aria-pressed="true">What the polls say</button><button type="button" data-v="own" aria-pressed="false">Create your own</button></div></div>
     <div class="tr-asof">Seats, and change on 2024</div>
     <div class="tr-card-grid pr-tiles" data-r="tiles"></div>
-    <div class="pr-hint"><span data-r="total" aria-live="polite">&nbsp;</span><div>
+    <div class="pr-hint" data-r="hint" hidden><span data-r="total" aria-live="polite">&nbsp;</span><div>
       <button type="button" class="pr-btn" data-r="fit" hidden>Adjust to 100%</button>
-      <button type="button" class="pr-btn ink" data-r="reset" hidden>Back to the Poll Tracker</button></div></div>
+      <button type="button" class="pr-btn ink" data-r="reset" hidden>Reset to the polls</button></div></div>
     <div data-r="majority">
-      <div class="pr-maj"><div class="pr-maj-lab"><b>326</b> for a majority</div><div class="pr-maj-bar" data-r="bar"></div><div class="pr-maj-line"></div></div>
-      <p class="pr-maj-note">The grey block is Northern Ireland&rsquo;s 18 seats, which the model does not project.</p>
+      <div class="pr-maj"><div class="pr-maj-lab"><b>326</b> for a majority</div><div class="pr-maj-bar" data-r="bar"></div><div class="pr-maj-bar then" data-r="bar24"></div><div class="pr-maj-line"></div></div>
+      <div class="pr-maj-note"><span>Thin bar: the 2024 result</span><span><i></i>Northern Ireland&rsquo;s 18 seats, not projected</span></div>
     </div>
   </section>
 
   <section class="tr-section" aria-labelledby="pr-map-h">
-    <header><h2 id="pr-map-h" data-r="maphead">The seats behind the numbers</h2><p data-r="mapdek">&nbsp;</p></header>
+    <header><h2 id="pr-map-h">Drilldown</h2><p data-r="mapdek">&nbsp;</p></header>
     <div class="pr-tools">
       <div class="tr-seg" data-r="mode" role="group" aria-label="What the map shows"><button type="button" data-v="winner" aria-pressed="true">Winner</button><button type="button" data-v="changes" aria-pressed="false">Changing hands</button><button type="button" data-v="share" aria-pressed="false">Share</button><button type="button" data-v="swing" aria-pressed="false">Swing</button></div>
       <div class="tr-select" data-r="partywrap" hidden><select data-r="party" aria-label="Party"></select><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M1 5l4-4 4 4M1 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
@@ -56,6 +57,7 @@
         <input class="pr-find" data-r="find" type="search" placeholder="Find a constituency" aria-label="Find a constituency" autocomplete="off">
         <div class="pr-seat" data-r="seat" hidden></div>
         <div class="tr-seg" data-r="which" role="group" aria-label="Which seats to list"><button type="button" data-v="close" aria-pressed="true">Closest seats</button><button type="button" data-v="changes" aria-pressed="false">Changing hands</button></div>
+        <div class="pr-list-head"><span>Constituency</span><span>Lead, points</span></div>
         <div class="pr-list" data-r="list" tabindex="0" role="region" aria-label="Seats"></div>
       </div>
     </div>
@@ -69,6 +71,6 @@
 <div data-site-footer></div>
 <script src="../assets/site.js?v=20261223b"></script>
 <script src="../assets/predicts-model.js?v=20261223"></script>
-<script src="../assets/predicts.js?v=20261223"></script>
+<script src="../assets/predicts.js?v=20261231"></script>
 </body>
 </html>

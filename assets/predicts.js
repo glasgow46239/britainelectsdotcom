@@ -8,7 +8,8 @@
   const MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
   const GB = 'GB-wide', ALL_SEATS = 650, MAJORITY = 326, NI_SEATS = 18;
   const GB_TOTAL = ['con', 'lab', 'ldem', 'grn', 'ref', 'oth'];               // SNP and Plaid shares are of Scotland and Wales
-  const BAR_ORDER = ['grn', 'lab', 'snp', 'pc', 'ldem', 'oth', 'con', 'ref'];
+  const BAR_ORDER = ['grn', 'lab', 'ldem', 'snp', 'pc', 'oth', 'ni', 'con', 'ref'];   // ni: Northern Ireland, not projected
+  const TIGHT = 2;                                                            // points; usually a thousand votes or fewer
   const HOME = { snp: 'Scotland', pc: 'Wales' };
   const SPEAKER = 'Chorley';                                                  // counted as Labour in the 2024 totals
   const IN = { Scotland: 'in Scotland', Wales: 'in Wales', 'Northern England': 'in Northern England', Midlands: 'in the Midlands', 'Southern England': 'in Southern England', London: 'in London' };
@@ -28,11 +29,13 @@
   const lead = m => (m < 0.1 ? 'under 0.1' : f1(m));
   const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); });
 
-  let seats = [], byCode = {}, live = null, polls = null;
+  let seats = [], byCode = {}, live = null;
+  let own = null, polls = null;   // own: the reader's vote shares; polls: the set in use, either own or live
   let region = GB, tactical = true, mode = 'winner', party = 'lab', which = 'close', pinned = null, order = null, map = null;
 
   const inRegion = s => region === GB || s.region === region;
   const shown = () => seats.filter(inRegion);
+  const holder = s => (s.name === SPEAKER ? 'lab' : s.defender);
   const isGain = s => s.winner !== s.defender;
   const tally = (list, key) => { const c = {}; PARTIES.forEach(p => { c[p] = 0; }); list.forEach(s => { c[key(s)]++; }); return c; };
   const changed = (r, p) => Math.abs(polls[r][p] - live[r][p]) > 0.04;
@@ -60,12 +63,12 @@
     R.tiles.className = 'tr-card-grid pr-tiles n' + order.length;
     R.tiles.style.setProperty('--n', order.length);
     R.tiles.innerHTML = order.map(p => '<div class="pr-tile" data-p="' + p + '"><div class="tr-card" style="--fill:' + fill(p) + ';--on:' + on(p) + '"><div class="num">&hellip;</div><div class="chg">&nbsp;</div><div class="rule"></div><div class="nm">' + short(p) + '</div></div>' +
-      '<div class="pr-share"><label for="pr-' + p + '">Vote %' + (where(p) ? ' ' + where(p) : '') + '</label><button type="button" data-step="-1" aria-label="' + name(p) + ' down one point">' + MINUS + '</button>' +
-      '<input id="pr-' + p + '" inputmode="decimal" autocomplete="off" aria-label="' + name(p) + ' vote share' + (where(p) ? ' ' + where(p) : '') + ', per cent"' + (live ? '' : ' disabled') + '><button type="button" data-step="1" aria-label="' + name(p) + ' up one point">+</button></div>' +
-      (region === GB ? '<div class="pr-where">' + (where(p) || '&nbsp;') + '</div>' : '') + '</div>').join('');
+      '<div class="pr-share"><label for="pr-' + p + '">' + where(p) + '</label><button type="button" data-step="-1" aria-label="' + name(p) + ' down one point">' + MINUS + '</button>' +
+      '<span class="val"><input id="pr-' + p + '" inputmode="decimal" autocomplete="off" aria-label="' + name(p) + ' vote share' + (where(p) ? ' ' + where(p) : '') + ', per cent"' + (live ? '' : ' disabled') + '><span aria-hidden="true">%</span></span><button type="button" data-step="1" aria-label="' + name(p) + ' up one point">+</button></div>' +
+      (region === GB ? '<div class="pr-where">' + where(p) + '</div>' : '') + '</div>').join('');
   }
   function renderTiles() {
-    const list = shown(), now = tally(list, s => s.winner), then = tally(list, s => (s.name === SPEAKER ? 'lab' : s.defender));
+    const list = shown(), now = tally(list, s => s.winner), then = tally(list, holder);
     if (!order) {
       order = PARTIES.filter(p => now[p] || then[p] || polls[region][p] > 0).sort((a, b) => now[b] - now[a] || polls[region][b] - polls[region][a]);
       buildTiles();
@@ -82,7 +85,9 @@
     R.total.className = here && off ? 'off' : '';
     if (here) R.total.innerHTML = 'Your vote shares add up to <b>' + f1(sum) + '%</b>';
     else if (region === GB && others.length) R.total.textContent = 'Includes your changes ' + others.map(r => IN[r]).join(', ');
-    else R.total.textContent = 'Type over any vote share to make your own forecast';
+    else R.total.textContent = 'Type over any vote share';
+    R.hint.hidden = polls !== own;
+    R.tiles.classList.toggle('editing', polls === own);
     R.fit.hidden = !(here && off);
     R.reset.hidden = !edits.length;
   }
@@ -106,28 +111,37 @@
     list.map(p => [p, polls[region][p] / sum * 100]).forEach(x => setShare(x[0], x[1]));
     update();
   });
-  R.reset.addEventListener('click', () => { polls = copy(live); order = null; update(); });
+  R.reset.addEventListener('click', () => { own = polls = copy(live); order = null; update(); });
 
   /* ---- summary and majority bar ------------------------------------------------------------------ */
   function renderText() {
-    const list = shown(), c = tally(list, s => s.winner), rank = PARTIES.slice().sort((a, b) => c[b] - c[a]), a = rank[0], b = rank[1], own = editedIn().length > 0;
-    const bold = (p, first) => '<b style="color:' + BE.text(p) + '">' + (first && !own ? cap(the(p)) : the(p)) + '</b>';
+    const list = shown(), c = tally(list, s => s.winner), rank = PARTIES.slice().sort((a, b) => c[b] - c[a]), a = rank[0], b = rank[1], mine = editedIn().length > 0;
+    const bold = (p, first) => '<b style="color:' + BE.text(p) + '">' + (first && !mine ? cap(the(p)) : the(p)) + '</b>';
     let text;
     if (c[a] === c[b]) text = bold(a, true) + ' and ' + bold(b) + ' would be level on ' + c[a] + ' seats' + (region === GB ? '' : ' ' + IN[region]);
     else if (region !== GB) text = bold(a, true) + ' would win ' + c[a] + ' of the ' + list.length + ' seats ' + IN[region];
     else if (c[a] >= MAJORITY) text = bold(a, true) + ' would win ' + c[a] + ' seats, a majority of ' + (2 * c[a] - ALL_SEATS);
     else text = bold(a, true) + ' would be the largest party with ' + c[a] + ' seats, ' + (MAJORITY - c[a]) + ' short of a majority';
-    R.dek.innerHTML = own ? 'On your numbers, ' + text + '.' : text + ', if the polls today were the result of a general election.';
-    const flips = list.filter(isGain).length, tight = list.filter(s => s.margin < 1).length;
-    R.maphead.textContent = region === GB ? 'The seats behind the numbers' : 'The seats ' + IN[region];
-    R.mapdek.textContent = flips + ' of ' + list.length + ' seats would change hands. ' + tight + ' would be won by less than a point.';
+    R.dek.innerHTML = mine ? 'On your numbers, ' + text + '.' : text + ', if the polls today were the result of a general election.';
+    const flips = list.filter(isGain).length, tight = list.filter(s => s.margin < TIGHT).length;
+    R.mapdek.innerHTML = '<strong><b>' + tight + '</b> of ' + list.length + ' seats' + (region === GB ? '' : ' ' + IN[region]) + ' would be won by a few hundred votes</strong> <b>' + flips + '</b> would change hands';
   }
   function renderBar() {
     R.majority.hidden = region !== GB;
     if (region !== GB) return;
-    const c = tally(seats, s => s.winner);
-    R.bar.innerHTML = BAR_ORDER.filter(p => c[p]).map(p => '<i style="flex:' + c[p] + ' 0 0;background:' + fill(p) + ';color:' + on(p) + '" title="' + name(p) + ' ' + c[p] + '">' + (c[p] >= 20 ? c[p] : '') + '</i>').join('') +
-      '<i style="flex:' + NI_SEATS + ' 0 0;background:#DDDDDD" title="Northern Ireland, not projected"></i>';
+    const pc = n => (n / 650 * 100).toFixed(3) + '%';
+    const bar = (c, figures) => {
+      let end = 0;
+      return BAR_ORDER.filter(p => p === 'ni' || c[p]).map(p => {
+        const n = p === 'ni' ? NI_SEATS : c[p], label = p === 'ni' ? 'Northern Ireland' : name(p);
+        // where the majority line crosses a block, its figure sits in the wider part, clear of the line
+        const before = 326 - end, after = (end += n) - 326;
+        const clear = before > 0 && after > 0 ? ';padding-' + (after > before ? 'left:' + pc(before) : 'right:' + pc(after)) : '';
+        return '<i style="width:' + pc(n) + clear + ';background:' + (p === 'ni' ? '#DDDDDD' : fill(p) + ';color:' + on(p)) + '" title="' + label + ' ' + n + '">' + (figures && p !== 'ni' && n >= 20 ? n : '') + '</i>';
+      }).join('');
+    };
+    R.bar.innerHTML = bar(tally(seats, s => s.winner), true);
+    R.bar24.innerHTML = bar(tally(seats, holder), false);
   }
 
   /* ---- seat list and seat card ---------------------------------------------------------------------- */
@@ -136,8 +150,8 @@
     let list = q ? seats.filter(s => s.name.toLowerCase().includes(q)) : shown();
     if (!q && which === 'changes') list = list.filter(isGain);
     list = list.slice().sort((a, b) => (q ? a.name.localeCompare(b.name) : a.margin - b.margin));
-    R.list.innerHTML = list.map(s => '<button type="button" data-code="' + s.code + '" aria-current="' + (s.code === pinned) + '"><i>' + (isGain(s) ? '<s style="background:' + fill(s.defender) + '"></s>' : '') + '<s style="background:' + fill(s.winner) + '"></s></i>' +
-      '<span>' + esc(s.name) + '<small>' + short(s.winner) + (isGain(s) ? ' gain from ' + short(s.defender) : ' hold') + '</small></span><span class="f">' + (s.margin < 0.1 ? '&lt;0.1' : f1(s.margin)) + '<small>pt lead</small></span></button>').join('') || '<p>No seats match.</p>';
+    R.list.innerHTML = list.map(s => '<button type="button" data-code="' + s.code + '" aria-current="' + (s.code === pinned) + '"' + (isGain(s) ? ' class="gain" style="--fill:' + fill(s.winner) + ';--on:' + on(s.winner) + '"' : '') + '><i style="background:' + fill(s.defender) + '"></i>' +
+      '<span class="who"><b>' + esc(s.name) + '</b><small>' + short(s.winner) + (isGain(s) ? ' gain from ' + short(s.defender) : ' hold') + '</small></span><span class="f">' + (s.margin < 0.1 ? '&lt;0.1' : f1(s.margin)) + '</span></button>').join('') || '<p>No seats match.</p>';
   }
   function renderSeat() {
     const s = byCode[pinned];
@@ -271,6 +285,12 @@
     });
   }
   segment(R.tactical, v => { tactical = v === 'on'; update(); });
+  segment(R.source, v => {
+    if (!own) own = copy(live);
+    polls = v === 'own' ? own : live;
+    order = null;
+    update();
+  });
   segment(R.mode, v => { mode = v; paint(); });
   segment(R.which, v => { which = v; R.find.value = ''; renderList(); });
   R.party.addEventListener('change', () => { party = R.party.value; paint(); });
@@ -300,7 +320,7 @@
     live = d.polls;
     live[GB].snp = live.Scotland.snp;
     live[GB].pc = live.Wales.pc;
-    polls = copy(live);
+    polls = live;
     R.region.innerHTML = [GB].concat(REGIONS).map(r => '<option value="' + r + '">' + (r === GB ? 'All of Britain' : r) + '</option>').join('');
     R.region.value = GB;
     R.region.disabled = R.csv.disabled = false;
@@ -309,9 +329,9 @@
     mapWhenNear();
     /* The sheet carries no date, so show the Poll Tracker's, and only while the two agree. */
     getJSON(BENMA + 'trackers/vi_westminster_24/data/page.json').then(index => {
-      const latest = index.groups.find(g => g.id === 'overall').latest, day = new Date(index.generated);
-      if (Object.keys(latest).every(k => { const p = BE.key(k); return p in live[GB] && Math.abs(live[GB][p] - latest[k]) < 0.11; }))
-        R.updated.textContent = 'Updated ' + day.getUTCDate() + ' ' + MONTH[day.getUTCMonth()] + ' ' + day.getUTCFullYear();
+      const g = index.groups.find(x => x.id === 'overall'), day = new Date(g.end * 864e5);
+      if (Object.keys(g.latest).every(k => { const p = BE.key(k); return p in live[GB] && Math.abs(live[GB][p] - g.latest[k]) < 0.11; }))
+        R.updated.textContent = 'Latest data: ' + day.getUTCDate() + ' ' + MONTH[day.getUTCMonth()] + ' ' + day.getUTCFullYear();
     }).catch(() => {});
   }).catch(e => {
     console.error(e);
