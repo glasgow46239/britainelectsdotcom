@@ -43,7 +43,7 @@
 
   var NAV = [
     { id: 'polls', label: 'Polls', href: ROOT + 'polls/', menu: TRACKERS },
-    { id: 'predicts', label: 'Britain Predicts', href: 'https://glasgow46239.github.io/britainpredicts/' },
+    { id: 'predicts', label: 'Britain Predicts', href: ROOT + 'predicts/' },
     { id: 'substack', label: 'Substack', href: 'https://britainelects.substack.com' }
   ];
   var here = location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '');
