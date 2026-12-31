@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Britain Elects</title>
+<meta name="description" content="Send a message to Britain Elects.">
+<meta property="og:title" content="Contact | Britain Elects">
+<meta property="og:description" content="Send a message to Britain Elects.">
+<meta property="og:image" content="https://glasgow46239.github.io/style/logo/png/wordmark.png">
+<link rel="icon" href="https://glasgow46239.github.io/style/logo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://glasgow46239.github.io/style/be.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261231b">
+<link rel="stylesheet" href="../assets/pages.css?v=20261231b">
+</head>
+<body>
+<div data-site-header data-active="contact"></div>
+<main class="tr wrap">
+  <section class="tr-head">
+    <h1 class="tr-title">Contact</h1>
+    <p class="tr-dek">Spotted a mistake, missing a poll, or want to work together? Send a message.</p>
+  </section>
+
+  <!-- data-key: the Web3Forms access key. The form stays off until it is filled in (see assets/contact.js). -->
+  <form class="ct-form" id="contact" data-key="">
+    <div class="half"><label for="ct-name">Your name</label><input id="ct-name" name="name" autocomplete="name" maxlength="100" required></div>
+    <div class="half"><label for="ct-email">Your email</label><input id="ct-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+    <div><label for="ct-topic">What it&rsquo;s about</label><input id="ct-topic" name="topic" maxlength="150" required></div>
+    <div><label for="ct-message">Message</label><textarea id="ct-message" name="message" maxlength="5000" required></textarea></div>
+    <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="ct-status" role="status"></div>
+    <div class="ct-foot">
+      <button class="pg-btn" type="submit">Send message</button>
+      <p>Your name, email and message are sent to Ben through a service called Web3Forms.</p>
+    </div>
+    <noscript><p>This form needs JavaScript switched on.</p></noscript>
+  </form>
+</main>
+<div data-site-footer></div>
+<script src="../assets/site.js?v=20261231b"></script>
+<script src="../assets/contact.js?v=20261231b"></script>
+</body>
+</html>
