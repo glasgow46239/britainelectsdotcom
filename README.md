@@ -19,6 +19,13 @@ A change to `assets/` or to the style guide reaches every page on the next load.
 2. Here, copy `polls/leaders/burnham/index.html` (leader) or `polls/westminster/index.html` (voting intention) to a new folder under `polls/`, fix the relative `assets/` paths, and edit the JSON in `tracker-config`: `tracker`, `headline` or `person`, `among`, `ranges`, `markers`, `note`, `articles`.
 3. Add a line to `TRACKERS` in `assets/site.js`. That one list fills the Polls drop-down (`menu: true`) and the index at `polls/`.
 
+## Watch, About and Contact
+
+- **Watch**: add an episode or a channel link to the JSON block in `watch/index.html`; the first episode is shown large. A YouTube link plays on the page. The keys are at the top of `assets/watch.js`.
+- **About**: plain HTML in `about/index.html`. Put pictures in the same folder.
+- **Contact**: the form sends through [Web3Forms](https://web3forms.com). Put the access key in `data-key` in `contact/index.html`; while it is empty the form stays off.
+- An orange dashed box (`pg-todo`) is a space still to fill in.
+
 ## Addresses
 
 Every tracker lives under `polls/`; `polls/` itself is the index. The folders `economy/`, `eu/`, `independence/` and `leaders/` only forward old links to the new addresses.

@@ -38,6 +38,7 @@ button, select { font: inherit; color: inherit; }
 .site-header .nav-menu .nav-all { margin-top: 6px; font-weight: 700; }
 @media (max-width: 640px) {
   .site-header { position: relative; }
+  .site-header nav { column-gap: 14px; } /* the whole menu on one line on a 360px phone */
   .nav-item { position: static; }
   .nav-menu { left: 12px; right: 12px; width: auto; margin-top: -8px; }
   .site-header .nav-menu a { padding: 10px 16px; }

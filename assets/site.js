@@ -43,8 +43,10 @@
 
   var NAV = [
     { id: 'polls', label: 'Polls', href: ROOT + 'polls/', menu: TRACKERS },
-    { id: 'predicts', label: 'Britain Predicts', href: 'https://glasgow46239.github.io/britainpredicts/' },
-    { id: 'substack', label: 'Substack', href: 'https://britainelects.substack.com' }
+    { id: 'predicts', label: 'Model', href: ROOT + 'predicts/' },
+    { id: 'watch', label: 'Watch', href: ROOT + 'watch/' },
+    { id: 'about', label: 'About', href: ROOT + 'about/' },
+    { id: 'contact', label: 'Contact', href: ROOT + 'contact/' }
   ];
   var here = location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '');
   /* aria-current: "page" on the link to this very page, "true" on the section it belongs to */
