@@ -13,11 +13,11 @@
 .pr-tiles.n8 .num { font-size: 60px; }
 .pr-tiles.n8 .chg { font-size: 28px; }
 .pr-tiles.n8 .nm { font-size: 28px; }
-.pr-tile { min-width: 0; box-shadow: 0 1px 2px rgba(26, 26, 26, 0.14), 0 5px 14px rgba(26, 26, 26, 0.16); }
+.pr-tile { min-width: 0; }
 .pr-tiles.loading .num, .pr-tiles.loading .chg { opacity: 0.5; }
 
 /* the vote share under each tile, shown only for "Create your own" */
-.pr-share { display: none; align-items: stretch; background: var(--be-bg); }
+.pr-share { display: none; align-items: stretch; border: 1px solid #CCCCCC; border-top: 0; background: var(--be-bg); }
 .pr-tiles.editing .pr-share { display: flex; }
 .pr-share:focus-within { box-shadow: inset 0 0 0 2px var(--be-ink); }
 .pr-share label { display: none; }
